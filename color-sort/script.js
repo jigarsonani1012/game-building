@@ -147,7 +147,7 @@ function bottlePic(kind){
  s+='<path d="M'+(cx+bW/2-2.8)+' '+(yBody+3)+' V'+(bBottom-bRadius-2)+'" stroke="rgba(255,255,255,0.25)" stroke-width="1.2" stroke-linecap="round" fill="none"/>';
  s+='</svg>';
 
- return ''+s+'</div>';
+ return '<div class="bottle-frame">'+s+'</div>';
 }
 
 /* ================= SAVE ================= */

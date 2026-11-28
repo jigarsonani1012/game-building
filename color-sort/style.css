@@ -408,7 +408,7 @@ body.dark .pbody::-webkit-scrollbar-thumb:hover{background:rgba(255,230,200,.55)
 .btn.mini{min-height:calc(30px*var(--k));height:calc(30px*var(--k));padding:0 calc(12px*var(--k));font-size:calc(13px*var(--k));border-radius:calc(10px*var(--k));box-shadow:0 calc(2px*var(--k)) 0 #E4D1B4;flex:none}
 .pbody a{color:var(--terra-d);font-weight:600;text-decoration:underline;text-underline-offset:2px}
 .gift-box,.booster-art{width:calc(84px*var(--k));height:calc(84px*var(--k));margin:0 auto calc(8px*var(--k));border-radius:calc(22px*var(--k));background:linear-gradient(#FDF4DF,#F7E7C6);border:2px solid #EBD7A9;box-shadow:inset 0 calc(-3px*var(--k)) 0 #EBD7A9;display:flex;align-items:center;justify-content:center;color:var(--terra-d)}
-/* bottle-frame placeholder */
+.bottle-frame{width:calc(96px*var(--k));height:calc(118px*var(--k));margin:calc(4px*var(--k)) auto calc(12px*var(--k));border-radius:calc(20px*var(--k));background:linear-gradient(#FDF5E6,#F5E6CD);border:2px solid #E6D2B0;box-shadow:inset 0 calc(-3px*var(--k)) 0 #E2CDA8,0 calc(4px*var(--k)) calc(12px*var(--k)) rgba(96,73,44,.1);display:flex;align-items:center;justify-content:center;padding:calc(6px*var(--k))}
 .bottle-frame svg{width:100%;height:100%;display:block}
 .booster-art{background:linear-gradient(#79AF90,var(--leaf));border-color:var(--leaf-d);color:#fff;box-shadow:inset 0 calc(2px*var(--k)) 0 rgba(255,255,255,.3),0 calc(3px*var(--k)) 0 var(--leaf-d)}
 .gift-box svg,.booster-art svg{filter:drop-shadow(0 calc(2px*var(--k)) 0 rgba(150,100,40,.2))}

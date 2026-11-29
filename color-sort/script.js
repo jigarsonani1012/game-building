@@ -479,7 +479,7 @@ function finishPour(p){
  if(p.comp){t.complete=true;t.units.forEach(function(u){u.h=false;});t.corkY=-36;completeFX(t);}
 }
 function completeFX(b){
- b.fx=1.3;b.sv=-3.2;sComplete();vib(25);
+ b.fx=0.9;b.sv=1.35;sComplete();vib(25);
  var g=b.geom,topY=b.rest.y-g.totalH,bCol=(b.units&&b.units[0])?PAL[b.units[0].c]:'#FFB800';
  G.parts.push({type:'ring',x:b.pose.x,y:topY+g.W*0.06,r:g.W*0.16,maxR:g.W*0.82,vr:g.W*1.5,w:2.5,life:0.45,max:0.45,col:'#FFD043'});
  for(var s=0;s<12;s++){

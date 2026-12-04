@@ -422,9 +422,16 @@ const LOT_Z0=2.75;
 const UNLOCK_PRICE=120, BOOSTER_PRICE=100, VIP_PRICE=100, LEVEL_REWARD=50, TIME_RESCUE_PRICE=100;
 
 /* ---------- save ---------- */
+const DATA_KEY='sms_data', LEGACY_KEYS=['sms_save','srbs_save','bej_save'];
 let save={level:1,maxLevel:1,coins:200,boosters:{vip:1,arrange:1,jumble:1,time:1},sound:true,music:true,muted:false,sfxVol:0.85,musicVol:0.55,musicStyle:0,onboarded:false};
-try{const s=JSON.parse(localStorage.getItem('sms_save')||localStorage.getItem('srbs_save')||localStorage.getItem('bej_save')||'null');if(s&&s.level){save=Object.assign(save,s);save.boosters=Object.assign({vip:1,arrange:1,jumble:1,time:1},s.boosters||{});if(s.onboarded===undefined&&s.level>1)save.onboarded=true;}}catch(e){}
-function persist(){try{localStorage.setItem('sms_save',JSON.stringify(save));}catch(e){}}
+function persist(){try{localStorage.setItem(DATA_KEY,JSON.stringify(save));}catch(e){}}
+try{
+  let raw=localStorage.getItem(DATA_KEY),migrated=false;
+  if(!raw){for(const k of LEGACY_KEYS){raw=localStorage.getItem(k);if(raw){migrated=true;break;}}}
+  const s=raw?JSON.parse(raw):null;
+  if(s&&s.level){save=Object.assign(save,s);save.boosters=Object.assign({vip:1,arrange:1,jumble:1,time:1},s.boosters||{});if(s.onboarded===undefined&&s.level>1)save.onboarded=true;}
+  if(migrated){persist();for(const k of LEGACY_KEYS)localStorage.removeItem(k);}
+}catch(e){}
 
 /* ---------- DOM ---------- */
 const $=id=>document.getElementById(id);
@@ -1089,7 +1096,7 @@ function openSettings(force,initSel){
   vS.oninput=()=>{save.sfxVol=vS.value/100;save.sound=save.sfxVol>0;if(save.sound)save.muted=false;persist();Sfx.setMuted(!!save.muted);Sfx.setOn(save.sound);Sfx.setSfxVol(save.sfxVol);setSoundUI();tgS.classList.toggle('on',save.sound);};
   vM.oninput=()=>{save.musicVol=vM.value/100;save.music=save.musicVol>0;if(save.music)save.muted=false;persist();Sfx.setMuted(!!save.muted);Sfx.setMusic(save.music);Sfx.setMusicVol(save.musicVol);setSoundUI();tgM.classList.toggle('on',save.music);};
   prev.onclick=()=>{if(sel>1){sel--;Sfx.click();sync();}};next.onclick=()=>{if(sel<maxL){sel++;Sfx.click();sync();}};
-  const reset=document.createElement('button');reset.className='linkbtn';reset.textContent='Reset progress';reset.onclick=()=>{Sfx.click();showDialog({title:'Reset progress?',art:artSad(),sub:'Level, coins and boosters will be lost.',buttons:[{label:'NO',cls:'green',onClick:()=>openSettings(true)},{label:'YES',cls:'red',onClick:()=>{try{localStorage.removeItem('sms_save');localStorage.removeItem('srbs_save');localStorage.removeItem('bej_save');}catch(e){}location.reload();}}]});};
+  const reset=document.createElement('button');reset.className='linkbtn';reset.textContent='Reset progress';reset.onclick=()=>{Sfx.click();showDialog({title:'Reset progress?',art:artSad(),sub:'Level, coins and boosters will be lost.',buttons:[{label:'NO',cls:'green',onClick:()=>openSettings(true)},{label:'YES',cls:'red',onClick:()=>{try{localStorage.removeItem(DATA_KEY);for(const k of LEGACY_KEYS)localStorage.removeItem(k);}catch(e){}location.reload();}}]});};
   dialogEl.appendChild(reset);sync();}
 function showHand(v){if(!v)return hideHand();hintVeh=v;handEl.classList.remove('hidden');}
 function hideHand(){hintVeh=null;handEl.classList.add('hidden');}

@@ -611,12 +611,12 @@ function clearLevel(){
   crowd.body.instanceMatrix.needsUpdate=crowd.legL.instanceMatrix.needsUpdate=crowd.legR.instanceMatrix.needsUpdate=true;
   for(const d of dustPool)d.s.visible=false;for(const r of ringPool)r.m.visible=false;
   heli.group.visible=false;heli.departT=-1;heli.veh=null;
-  usedExtraSpot=false;tutStep=0;tutHideT=0;setTut('');
+  usedExtraSpot=false;tutStep=0;tutHideT=0;hideHand();setTut('');
 }
 function startLevel(n,opts){
   opts=opts||{};clearLevel();level=n;save.level=n;save.maxLevel=Math.max(save.maxLevel||1,n);persist();
   lot=generateLevel(n);occ=lot.occ;queue=lot.queue.slice();
-  timed=lot.p.timed;timeLeft=lot.p.timeLimit;popCount=0;winTimer=-1;boardTimer=0;hintTimer=0;hintVeh=null;vipMode=false;levelMoves=0;usedExtraSpot=false;tutStep=0;tutHideT=0;setTut('');$('btnRestart').classList.add('off');vipBar.classList.add('hidden');
+  timed=lot.p.timed;timeLeft=lot.p.timeLimit;popCount=0;winTimer=-1;boardTimer=0;hintTimer=0;hideHand();vipMode=false;levelMoves=0;usedExtraSpot=false;tutStep=0;tutHideT=0;setTut('');$('btnRestart').classList.add('off');vipBar.classList.add('hidden');
   slots=[];for(let i=1;i<=7;i++)slots.push({i,x:BAY.slotX0+i*BAY.slotDX,vehicle:null,locked:i>4});lockedCount=3;vipSlot={i:0,x:BAY.slotX0,vehicle:null,vip:true};
   for(let i=1;i<=7;i++)setSlotKind(i,i<=4?'open':'locked');
   for(const lv of lot.vehicles){const S=VEH[lv.type];const mesh=makeVehicleMesh(lv.type,PALETTE[lv.color]);const c=vehCenter(lv);
@@ -655,7 +655,7 @@ function dispatch(v){
   const slot=slots.find(s=>!s.locked&&!s.vehicle);
   if(!slot){nudge(v);toast('No free parking slot!');Sfx.bump();return;}
   slot.vehicle=v;v.slot=slot;removeFromGrid(v);markMove();v.state='drive';v.phaseName='toBay';v.runners=buildExitRunners(v,slot);v.runner=v.runners[0];Sfx.engine();
-  if(v===hintVeh)hideHand();hintTimer=(level===1&&++tutTaps<4)?5.0:0;firstTapDone=true;
+  hideHand();hintTimer=(level===1&&++tutTaps<4)?5.0:0;firstTapDone=true;
   if(tutStep===1){tutStep=2;tutHideT=3.8;setTut('Matching-color riders hop in automatically!');save.onboarded=true;persist();}
 }
 function nudge(v){v.state='nudge';v.nudgeT=0;v.flashT=0.42;}
@@ -807,7 +807,7 @@ function useArrange(){const parked=[];if(vipSlot.vehicle&&vipSlot.vehicle.state=
   Sfx.unlock();markMove();toast('Riders lined up!');return true;}
 function useJumble(){const inLot=vehicles.filter(v=>v.state==='lot'||v.state==='nudge');const byCap={};for(const v of inLot)(byCap[v.cap]||(byCap[v.cap]=[])).push(v);let changed=false;
   for(const k in byCap){const g=byCap[k];if(g.length<2)continue;const cols=g.map(v=>v.color);for(let tries=0;tries<6;tries++){shuffle(cols,Math.random);if(cols.some((c,i)=>c!==g[i].color))break;}g.forEach((v,i)=>{if(v.color!==cols[i])changed=true;v.color=cols[i];v.mat.color.setHex(PALETTE[v.color]);v.popT=0.35;});}
-  if(!changed){toast('Nothing to repaint!');return false;}Sfx.whoosh();markMove();toast('Rides repainted!');return true;}
+  if(!changed){toast('Nothing to repaint!');return false;}hideHand();hintTimer=0;Sfx.whoosh();markMove();toast('Rides repainted!');return true;}
 function useTime(){if(!timed){toast('No timer on this level');return false;}timeLeft*=2;updateTimer();Sfx.unlock();markMove();toast('Time doubled!');return true;}
 function boosterTap(key){if(phase!=='play')return;Sfx.init();Sfx.click();
   if(key==='vip'&&vipMode){exitVip();return;}

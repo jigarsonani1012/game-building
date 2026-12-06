@@ -212,7 +212,9 @@ function setLoad(p,msg){$('barFill').style.width=(p*100)+'%';if(msg)$('loadMsg')
 
 /* ---------- renderer / scene ---------- */
 const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?1.5:2));
+const syncDpr=()=>renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio||1,1),2));
+const MAX_ANISO=Math.min(16,(renderer.capabilities&&renderer.capabilities.getMaxAnisotropy?renderer.capabilities.getMaxAnisotropy():4)||4);
+syncDpr();
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 renderer.setClearColor(0xdce7f5);
 const scene=new T.Scene();
@@ -394,15 +396,15 @@ function crowdSet(i,x,y,z,heading,scale,legA,legB){
 /* ---------- canvas textures ---------- */
 const FONT='"Lilita One","Arial Rounded MT Bold","Arial Black",sans-serif';
 function paraPath(ctx,w,h,inset,skew){ctx.beginPath();ctx.moveTo(inset,inset);ctx.lineTo(w-inset-skew,inset);ctx.lineTo(w-inset,h-inset);ctx.lineTo(inset+skew,h-inset);ctx.closePath();}
-function slotCanvas(kind){const c=document.createElement('canvas');const w=c.width=320,h=c.height=576,inset=12,skew=52;const ctx=c.getContext('2d');const cx=y=>w/2+((y-h/2)/(h-2*inset))*skew;ctx.lineJoin='round';ctx.lineCap='round';
-  if(kind==='open'){paraPath(ctx,w,h,inset,skew);ctx.fillStyle='rgba(15,20,30,0.22)';ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=13;ctx.stroke();}
-  else if(kind==='locked'){paraPath(ctx,w,h,inset,skew);ctx.fillStyle='rgba(24,30,44,0.92)';ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=12;ctx.stroke();
-    ctx.save();ctx.translate(cx(232),232);ctx.fillStyle='#ffffff';ctx.strokeStyle='#ffffff';ctx.lineWidth=17;ctx.beginPath();ctx.arc(0,-30,38,Math.PI,0);ctx.stroke();ctx.beginPath();ctx.roundRect?ctx.roundRect(-56,-26,112,92,15):ctx.rect(-56,-26,112,92);ctx.fill();ctx.fillStyle='#181e2c';ctx.beginPath();ctx.arc(0,15,13,0,Math.PI*2);ctx.fill();ctx.fillRect(-6.5,15,13,28);ctx.restore();
-    const cy=376,tx=cx(cy);ctx.fillStyle='#ffd43a';ctx.beginPath();ctx.arc(tx-48,cy,21,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f5a60a';ctx.beginPath();ctx.arc(tx-48,cy,12,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#ffffff';ctx.font='bold 46px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(String(UNLOCK_PRICE),tx-18,cy+2);}
-  else{paraPath(ctx,w,h,inset,skew);ctx.fillStyle='rgba(255,210,31,0.08)';ctx.fill();ctx.strokeStyle='#ffd21f';ctx.lineWidth=12;ctx.setLineDash([28,18]);ctx.stroke();ctx.setLineDash([]);
-    ctx.save();ctx.translate(cx(288),288);ctx.rotate(-0.45);ctx.font='bold 92px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=12;ctx.strokeStyle='#7a4700';ctx.strokeText('EXP',0,0);ctx.fillStyle='#ffd21f';ctx.fillText('EXP',0,0);ctx.restore();}
-  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;return tex;}
+function slotCanvas(kind){const c=document.createElement('canvas');const w=c.width=512,h=c.height=1024,inset=18,skew=83;const ctx=c.getContext('2d');const cx=y=>w/2+((y-h/2)/(h-2*inset))*skew;ctx.lineJoin='round';ctx.lineCap='round';
+  if(kind==='open'){paraPath(ctx,w,h,inset,skew);ctx.fillStyle='rgba(15,20,30,0.22)';ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=20;ctx.stroke();}
+  else if(kind==='locked'){paraPath(ctx,w,h,inset,skew);ctx.fillStyle='rgba(24,30,44,0.92)';ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=18;ctx.stroke();
+    ctx.save();ctx.translate(cx(390),390);ctx.scale(1.62,1.62);ctx.fillStyle='#ffffff';ctx.strokeStyle='#ffffff';ctx.lineWidth=17;ctx.beginPath();ctx.arc(0,-30,38,Math.PI,0);ctx.stroke();ctx.beginPath();ctx.roundRect?ctx.roundRect(-56,-26,112,92,15):ctx.rect(-56,-26,112,92);ctx.fill();ctx.fillStyle='#181e2c';ctx.beginPath();ctx.arc(0,15,13,0,Math.PI*2);ctx.fill();ctx.fillRect(-6.5,15,13,28);ctx.restore();
+    const cy=676,tx=cx(cy);ctx.fillStyle='#ffd43a';ctx.beginPath();ctx.arc(tx-92,cy,34,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f5a60a';ctx.beginPath();ctx.arc(tx-92,cy,19,0,Math.PI*2);ctx.fill();
+    ctx.font='bold 108px '+FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=14;ctx.strokeStyle='#0f172a';ctx.strokeText(String(UNLOCK_PRICE),tx-44,cy+4);ctx.fillStyle='#ffffff';ctx.fillText(String(UNLOCK_PRICE),tx-44,cy+4);}
+  else{paraPath(ctx,w,h,inset,skew);ctx.fillStyle='rgba(255,210,31,0.1)';ctx.fill();ctx.strokeStyle='#ffd21f';ctx.lineWidth=18;ctx.setLineDash([44,28]);ctx.stroke();ctx.setLineDash([]);
+    ctx.save();ctx.translate(cx(512),512);ctx.rotate(-0.28);ctx.font='bold 168px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=22;ctx.strokeStyle='#5c3300';ctx.strokeText('EXP',0,0);ctx.fillStyle='#ffe14d';ctx.fillText('EXP',0,0);ctx.restore();}
+  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=MAX_ANISO;tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;return tex;}
 function softCircleTex(inner,outer){const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d');const g=ctx.createRadialGradient(32,32,2,32,32,30);g.addColorStop(0,inner);g.addColorStop(1,outer);ctx.fillStyle=g;ctx.fillRect(0,0,64,64);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;}
 function ringTex(){const c=document.createElement('canvas');c.width=c.height=128;const ctx=c.getContext('2d');const g=ctx.createRadialGradient(64,64,10,64,64,62);g.addColorStop(0,'rgba(255,220,60,0.0)');g.addColorStop(0.55,'rgba(255,220,60,0.55)');g.addColorStop(0.8,'rgba(255,200,40,0.9)');g.addColorStop(1,'rgba(255,200,40,0)');ctx.fillStyle=g;ctx.fillRect(0,0,128,128);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;}
 
@@ -420,7 +422,7 @@ function pavedTex(){
   ctx.fillStyle='rgba(190,202,220,0.22)';ctx.fillRect(66,2,60,60);ctx.fillRect(2,66,60,60);
   ctx.strokeStyle='rgba(120,136,160,0.16)';ctx.lineWidth=2;
   ctx.strokeRect(0,0,128,128);ctx.beginPath();ctx.moveTo(64,0);ctx.lineTo(64,128);ctx.moveTo(0,64);ctx.lineTo(128,64);ctx.stroke();
-  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(92,92);t.anisotropy=4;t.colorSpace=T.SRGBColorSpace;return t;
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(92,92);t.anisotropy=MAX_ANISO;t.colorSpace=T.SRGBColorSpace;return t;
 }
 function applyTheme(n){
   const th=THEMES[Math.floor((Math.max(1,n)-1)/2)%THEMES.length];
@@ -441,7 +443,7 @@ function applyTheme(n){
   fadeEl.style.background='#'+th.sky.toString(16).padStart(6,'0');
 }
 const env=new T.Group();scene.add(env);
-const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=352;const signTex=new T.CanvasTexture(signCanvas);signTex.colorSpace=T.SRGBColorSpace;let lastSignN=-1;
+const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=352;const signTex=new T.CanvasTexture(signCanvas);signTex.colorSpace=T.SRGBColorSpace;signTex.anisotropy=MAX_ANISO;let lastSignN=-1;
 function drawSign(n){if(n===lastSignN)return;lastSignN=n;const ctx=signCanvas.getContext('2d');ctx.clearRect(0,0,512,352);ctx.fillStyle='#3b4049';ctx.fillRect(0,0,512,352);ctx.fillStyle='#ffd21f';ctx.font='bold 160px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(n),256,122);ctx.fillStyle='#ffffff';ctx.font='bold 96px '+FONT;ctx.fillText('LEFT',256,262);signTex.needsUpdate=true;}
 const slotMeshes=[];
 function buildEnvironment(){
@@ -891,7 +893,7 @@ function toggleAuto(){autoPlay=!autoPlay;autoCooldown=0;if(autoPlay&&vipMode)exi
 
 /* ---------- camera ---------- */
 function fitCamera(){
-  const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;const portrait=h>w;camera.fov=portrait?50:42;camera.updateProjectionMatrix();
+  syncDpr();const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;const portrait=h>w;camera.fov=portrait?50:42;camera.updateProjectionMatrix();
   if(!lot)return;
   const pitch=T.MathUtils.degToRad(portrait?55:58);const dir=new T.Vector3(0,Math.sin(pitch),Math.cos(pitch));
   const zFar=-7.9,zNear=LOT_Z0-0.5+lot.H+0.5,zTurn=LOT_Z0-0.5+lot.H+(portrait?1.8:2.35);

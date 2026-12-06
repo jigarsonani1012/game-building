@@ -219,8 +219,8 @@ const scene=new T.Scene();
 scene.fog=new T.Fog(0xdce7f5,75,190);
 const camera=new T.PerspectiveCamera(42,1,2.5,180);
 scene.add(new T.HemisphereLight(0xffffff,0xb9c5d6,1.5));
-const sun=new T.DirectionalLight(0xffffff,2.3);sun.position.set(-9,22,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
-{const sc=sun.shadow.camera;sc.left=-24;sc.right=24;sc.top=24;sc.bottom=-24;sc.near=1;sc.far=80;sun.shadow.bias=-0.0005;sun.shadow.normalBias=0.04;sun.shadow.radius=3;}
+const sun=new T.DirectionalLight(0xffffff,2.3);sun.position.set(-9,22,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+{const sc=sun.shadow.camera;sc.left=-18;sc.right=18;sc.top=18;sc.bottom=-18;sc.near=1;sc.far=80;sun.shadow.bias=-0.0005;sun.shadow.normalBias=0.04;sun.shadow.radius=2.5;}
 sun.target.position.set(0,0,0);scene.add(sun,sun.target);
 
 /* ---------- geometry helpers ---------- */
@@ -442,7 +442,7 @@ function applyTheme(n){
 }
 const env=new T.Group();scene.add(env);
 const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=352;const signTex=new T.CanvasTexture(signCanvas);signTex.colorSpace=T.SRGBColorSpace;let lastSignN=-1;
-function drawSign(n){lastSignN=n;const ctx=signCanvas.getContext('2d');ctx.clearRect(0,0,512,352);ctx.fillStyle='#3b4049';ctx.fillRect(0,0,512,352);ctx.fillStyle='#ffd21f';ctx.font='bold 160px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(n),256,122);ctx.fillStyle='#ffffff';ctx.font='bold 96px '+FONT;ctx.fillText('LEFT',256,262);signTex.needsUpdate=true;}
+function drawSign(n){if(n===lastSignN)return;lastSignN=n;const ctx=signCanvas.getContext('2d');ctx.clearRect(0,0,512,352);ctx.fillStyle='#3b4049';ctx.fillRect(0,0,512,352);ctx.fillStyle='#ffd21f';ctx.font='bold 160px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(n),256,122);ctx.fillStyle='#ffffff';ctx.font='bold 96px '+FONT;ctx.fillText('LEFT',256,262);signTex.needsUpdate=true;}
 const slotMeshes=[];
 function buildEnvironment(){
   M.ground.map=pavedTex();M.ground.needsUpdate=true;
@@ -651,18 +651,19 @@ function buildExitRunners(v,slot){
 }
 function buildLeaveRunner(v){const sp={x:v.x,z:v.z};const pts=bezierPts(sp,{x:sp.x+0.15,z:ROAD.laneOut},{x:sp.x+2.8,z:ROAD.laneOut},16);pts.push({x:70,z:ROAD.laneOut});return new Runner(polyline(pts),{vmax:9.5,acc:12,dec:200,endSpeed:9.5});}
 function dispatch(v){
-  if(v.state!=='lot')return;
+  if(v.state!=='lot'&&v.state!=='nudge')return;
   const slot=slots.find(s=>!s.locked&&!s.vehicle);
   if(!slot){nudge(v);toast('No free parking slot!');Sfx.bump();return;}
+  v.nudgeT=0;v.flashT=0;v.mat.emissive.setHex(0x000000);
   slot.vehicle=v;v.slot=slot;removeFromGrid(v);markMove();v.state='drive';v.phaseName='toBay';v.runners=buildExitRunners(v,slot);v.runner=v.runners[0];Sfx.engine();
   hideHand();hintTimer=(level===1&&++tutTaps<4)?5.0:0;firstTapDone=true;
   if(tutStep===1){tutStep=2;tutHideT=3.8;setTut('Matching-color riders hop in automatically!');save.onboarded=true;persist();}
 }
 function nudge(v){v.state='nudge';v.nudgeT=0;v.flashT=0.42;}
-function airlift(v){if(vipSlot.vehicle)return;vipSlot.vehicle=v;v.slot=vipSlot;removeFromGrid(v);markMove();v.state='airlift';v.airT=0;v.hooked=false;v.air0={x:v.x,z:v.z,h:v.heading};if(heli.hullMat)heli.hullMat.color.setHex(PALETTE[v.color]);heli.veh=v;heli.departT=-1;heli.group.visible=true;heli.cable.visible=true;heli.hook.visible=true;Sfx.chopper();}
+function airlift(v){if(vipSlot.vehicle)return;v.nudgeT=0;v.flashT=0;v.mat.emissive.setHex(0x000000);vipSlot.vehicle=v;v.slot=vipSlot;removeFromGrid(v);markMove();v.state='airlift';v.airT=0;v.hooked=false;v.air0={x:v.x,z:v.z,h:v.heading};if(heli.hullMat)heli.hullMat.color.setHex(PALETTE[v.color]);heli.veh=v;heli.departT=-1;heli.group.visible=true;heli.cable.visible=true;heli.hook.visible=true;Sfx.chopper();}
 function parkVehicle(v){v.state='parked';v.x=v.slot.x;v.z=BAY.zc;v.y=0;v.heading=BAY.yaw;v.mesh.interior.visible=true;v.roofT=0.26;v.popT=0.28;spawnDust(v.x,v.z+v.mesh.L/2,0.6);checkDeadlock();}
 function canLeaveBay(v){for(const o of vehicles){if(o===v||o.state!=='drive'||o.phaseName!=='leaving')continue;if(o.z>-2.8&&o.x>=v.x-(v.mesh.W+o.mesh.L)*0.5-5.8&&o.x<=v.x+(v.mesh.L+o.mesh.L)*0.5+1.4)return false;if(o.z<1.3&&Math.abs(o.x-v.x)<(v.mesh.W+o.mesh.W)*0.5+1.2)return false;}return true;}
-function vehicleFull(v){v.leaveT=0.4;}
+function vehicleFull(v){v.leaveT=0.22;}
 function startLeaving(v){if(v.slot){v.slot.vehicle=null;}v.slot=null;v.state='drive';v.phaseName='leaving';v.runners=[buildLeaveRunner(v)];v.runner=v.runners[0];Sfx.leave();checkDeadlock();checkWin();}
 function despawn(v){v.state='gone';vehGroup.remove(v.group);for(const p of v.pass||[]){const wi=walkers.indexOf(p);if(wi>=0)walkers.splice(wi,1);crowdFree(p.idx);}v.pass=[];}
 const _out={x:0,z:0,dx:0,dz:1};
@@ -748,7 +749,7 @@ function updateQueue(dt){
 function updateCrowdMatrices(now){
   for(const p of qPass){const bob=p.moving?Math.abs(Math.sin(now*13+p.phase))*0.08:0;const sw=p.moving?Math.sin(now*13+p.phase)*0.7:0;crowdSet(p.idx,p.x,p.y+bob,p.z,p.heading,PSCALE,sw,-sw);}
   for(const p of walkers){const bob=p.moving?Math.abs(Math.sin(now*14+p.phase))*0.08:0;const sw=p.moving?Math.sin(now*14+p.phase)*0.8:0;crowdSet(p.idx,p.x,p.y+bob,p.z,p.heading,PSCALE,sw,-sw);}
-  for(const v of vehicles){if(!v.pass||v.state==='gone')continue;for(const p of v.pass){if(p.state!=='seated')continue;seatWorld(v,p.seat,_sw);crowdSet(p.idx,_sw.x,_sw.y-0.16,_sw.z,v.heading,PSEAT,-1.35,-1.35);}}
+  for(const v of vehicles){if(!v.pass||v.state==='gone')continue;v.group.updateMatrixWorld();for(const p of v.pass){if(p.state!=='seated')continue;_sw.set(p.seat.x,v.mesh.shellTop+0.02,p.seat.z).applyMatrix4(v.group.matrixWorld);crowdSet(p.idx,_sw.x,_sw.y-0.16,_sw.z,v.heading,PSEAT,-1.35,-1.35);}}
   crowd.body.instanceMatrix.needsUpdate=crowd.legL.instanceMatrix.needsUpdate=crowd.legR.instanceMatrix.needsUpdate=true;
 }
 
@@ -928,8 +929,8 @@ function onPointer(e){
   const hits=raycaster.intersectObjects(vehicles.filter(v=>v.state==='lot'||v.state==='nudge').map(v=>v.mesh.hit),false);
   if(hits.length){const v=hits[0].object.parent.userData.v;if(!v)return;
     if(vipMode){if((boosters.vip||0)>0){boosters.vip--;save.boosters=boosters;persist();updateBoosterUI();}else{if(coins<VIP_PRICE){toast('Not enough coins!');exitVip();return;}spend(VIP_PRICE);}exitVip();airlift(v);return;}
-    if(v.state!=='lot')return;
-    if(isFree(v))dispatch(v);else{nudge(v);Sfx.bump();}
+    if(v.state!=='lot'&&v.state!=='nudge')return;
+    if(isFree(v))dispatch(v);else if(v.state==='lot'){nudge(v);Sfx.bump();}
     return;}
   const sh=raycaster.intersectObjects(slotMeshes,false);
   if(sh.length){const i=sh[0].object.userData.slot;const s=slots.find(x=>x.i===i);if(s&&s.locked){Sfx.click();openUnlockDialog();}}
@@ -939,7 +940,7 @@ function openUnlockDialog(){phase='dialog';paused=true;showDialog({title:'Unlock
 canvas.addEventListener('pointerdown',onPointer);
 let lastMoveT=0;canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||phase!=='play')return;const t=performance.now();if(t-lastMoveT<60)return;lastMoveT=t;
   const r=canvas.getBoundingClientRect();ndc.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);raycaster.setFromCamera(ndc,camera);
-  const h=raycaster.intersectObjects(vehicles.filter(v=>v.state==='lot').map(v=>v.mesh.hit),false);canvas.style.cursor=h.length||vipMode?'pointer':'default';});
+  const h=raycaster.intersectObjects(vehicles.filter(v=>v.state==='lot'||v.state==='nudge').map(v=>v.mesh.hit),false);canvas.style.cursor=h.length||vipMode?'pointer':'default';});
 $('btnSettings').onclick=()=>openSettings();
 $('btnRestart').onclick=()=>{if(phase!=='play')return;Sfx.init();Sfx.click();confirmRestart();};
 function setSoundUI(){const off=!!save.muted||(!save.sound&&save.music===false);$('sndWaves').classList.toggle('hidden',off);$('sndWaves2').classList.toggle('hidden',off);$('sndX').classList.toggle('hidden',!off);}

@@ -922,14 +922,20 @@ function onPointer(e){
     if(isFree(v))dispatch(v);else if(v.state==='lot'){nudge(v);Sfx.bump();}
     return;}
   const sh=raycaster.intersectObjects(slotMeshes,false);
-  if(sh.length){const i=sh[0].object.userData.slot;const s=slots.find(x=>x.i===i);if(s&&s.locked){Sfx.click();openUnlockDialog();}}
+  if(sh.length){const i=sh[0].object.userData.slot;if(i===0){Sfx.click();openVipBayDialog();return;}const s=slots.find(x=>x.i===i);if(s&&s.locked){Sfx.click();openUnlockDialog();}}
 }
+function openVipBayDialog(){if(vipSlot.vehicle){toast('Express spot is busy!');return;}if(vipMode){exitVip();return;}if((boosters.vip||0)<=0){boosterTap('vip');return;}phase='dialog';paused=true;
+  showDialog({title:'EXPRESS SPOT',art:artBooster('vip'),sub:'Airlift any blocked ride straight to the Express spot',closable:true,onClose:resumePlay,
+    buttons:[{cap:'EXPRESS',label:'USE ('+boosters.vip+')',cls:'blue',onClick:()=>{resumePlay();startVipMode();}}]});}
 function openUnlockDialog(){phase='dialog';paused=true;showDialog({title:'Unlock Spot?',art:artLock(),sub:'Unlock 1 extra parking spot',closable:true,onClose:resumePlay,
   buttons:[{cap:'+1 SPOT',label:String(UNLOCK_PRICE),coin:true,cls:'green',disabled:coins<UNLOCK_PRICE,onClick:()=>{if(coins<UNLOCK_PRICE){toast('Need '+UNLOCK_PRICE+' coins!');return;}spend(UNLOCK_PRICE);unlockSlot();resumePlay();}}]});}
 canvas.addEventListener('pointerdown',onPointer);
 let lastMoveT=0;canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||phase!=='play')return;const t=performance.now();if(t-lastMoveT<60)return;lastMoveT=t;
   const r=canvas.getBoundingClientRect();ndc.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);raycaster.setFromCamera(ndc,camera);
-  const h=raycaster.intersectObjects(vehicles.filter(v=>v.state==='lot'||v.state==='nudge').map(v=>v.mesh.hit),false);canvas.style.cursor=h.length||vipMode?'pointer':'default';});
+  const h=raycaster.intersectObjects(vehicles.filter(v=>v.state==='lot'||v.state==='nudge').map(v=>v.mesh.hit),false);
+  let overInteractive=h.length>0||vipMode;
+  if(!overInteractive){const sh=raycaster.intersectObjects(slotMeshes,false);if(sh.length){const i=sh[0].object.userData.slot;if(i===0&&!vipSlot.vehicle)overInteractive=true;else{const s=slots.find(x=>x.i===i);if(s&&s.locked)overInteractive=true;}}}
+  canvas.style.cursor=overInteractive?'pointer':'default';});
 $('btnSettings').onclick=()=>openSettings();
 $('btnRestart').onclick=()=>{if(phase!=='play')return;Sfx.init();Sfx.click();confirmRestart();};
 function setSoundUI(){const off=!!save.muted||(!save.sound&&save.music===false);$('sndWaves').classList.toggle('hidden',off);$('sndWaves2').classList.toggle('hidden',off);$('sndX').classList.toggle('hidden',!off);}

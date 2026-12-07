@@ -590,7 +590,7 @@ let lot=null,vehicles=[],vehById={},occ=null,queue=[],qPass=[],walkers=[],slots=
 let level=save.level,coins=save.coins,boosters=save.boosters;
 let phase='loading';// loading|play|dialog|won|lost
 let hintCheck=0,tutTaps=0,settingsOpen=false,startHandler=null;
-let paused=false,timeLeft=0,timed=false,boardTimer=0,popCount=0,winTimer=-1,hintTimer=0,hintVeh=null,vipMode=false,leftCount=0,totalQueue=1,firstTapDone=false,levelMoves=0,usedExtraSpot=false,tutStep=0,tutHideT=0,autoPlay=false,autoCooldown=0;
+let paused=false,timeLeft=0,timed=false,boardTimer=0,popCount=0,winTimer=-1,hintTimer=0,hintVeh=null,vipMode=false,leftCount=0,totalQueue=1,firstTapDone=false,levelMoves=0,usedExtraSpot=false,tutStep=0,tutHideT=0;
 function markMove(){levelMoves++;$('btnRestart').classList.remove('off');}
 function setTut(txt){if(txt){tutTip.textContent=txt;tutTip.classList.remove('hidden');}else tutTip.classList.add('hidden');}
 const raycaster=new T.Raycaster();const ndc=new T.Vector2();const groundPlane=new T.Plane(new T.Vector3(0,1,0),0);
@@ -877,19 +877,6 @@ function hideHand(){hintVeh=null;handEl.classList.add('hidden');}
 function pickHint(){if(!queue.length)return null;const ids=vehicles.map(v=>v.id);const inLot=i=>{const v=vehById[i];return !!v&&(v.state==='lot'||v.state==='nudge');};const handled=c=>vehicles.some(v=>v.color===c&&v.reserved<v.cap&&(v.state==='parked'||v.state==='airlift'||(v.state==='drive'&&v.phaseName==='toBay')));
   let q=queue;if(handled(q[0])){const freeSlots=slots.filter(s=>!s.locked&&!s.vehicle).length;if(freeSlots<3)return null;let i=0;while(i<q.length&&q[i]===q[0])i++;if(i>=q.length||handled(q[i]))return null;q=q.slice(i);}
   const id=chooseMove(i=>vehById[i],ids,inLot,occ,lot.C,lot.R,q);return id>=0?vehById[id]:null;}
-function pickAutoMove(){if(!queue.length)return null;const freeSlots=slots.filter(s=>!s.locked&&!s.vehicle).length;if(freeSlots<=0)return null;
-  const active=[];
-  if(vipSlot.vehicle&&vipSlot.vehicle.leaveT<0&&(vipSlot.vehicle.state==='parked'||vipSlot.vehicle.state==='airlift'))active.push({c:vipSlot.vehicle.color,rem:vipSlot.vehicle.cap-vipSlot.vehicle.reserved});
-  for(const s of slots){const v=s.vehicle;if(v&&v.leaveT<0&&(v.state==='parked'||v.state==='airlift'||(v.state==='drive'&&v.phaseName==='toBay')))active.push({c:v.color,rem:v.cap-v.reserved});}
-  let qi=0;
-  while(qi<queue.length){let best=-1;for(let i=0;i<active.length;i++)if(active[i].c===queue[qi]&&active[i].rem>0&&(best<0||active[i].rem<active[best].rem))best=i;if(best<0)break;active[best].rem--;qi++;}
-  if(qi>=queue.length)return null;
-  const ids=vehicles.map(v=>v.id),inLot=i=>{const v=vehById[i];return !!v&&v.state==='lot';};
-  const id=chooseMove(i=>vehById[i],ids,inLot,occ,lot.C,lot.R,queue.slice(qi));
-  if(id>=0)return vehById[id];
-  if(!active.length){const fv=vehicles.find(v=>v.state==='lot'&&isFree(v));if(fv)return fv;}
-  return null;}
-function toggleAuto(){autoPlay=!autoPlay;autoCooldown=0;if(autoPlay&&vipMode)exitVip();$('btnAuto').classList.toggle('on',autoPlay);toast(autoPlay?'Auto-Play ON (Test)':'Auto-Play OFF');}
 
 /* ---------- camera ---------- */
 function fitCamera(){
@@ -948,7 +935,6 @@ $('btnRestart').onclick=()=>{if(phase!=='play')return;Sfx.init();Sfx.click();con
 function setSoundUI(){const off=!!save.muted||(!save.sound&&save.music===false);$('sndWaves').classList.toggle('hidden',off);$('sndWaves2').classList.toggle('hidden',off);$('sndX').classList.toggle('hidden',!off);}
 function toggleMute(){save.muted=!save.muted;if(!save.muted&&!save.sound&&save.music===false){save.sound=true;save.music=true;}persist();Sfx.init();Sfx.setMuted(!!save.muted);Sfx.setOn(save.sound);Sfx.setMusic(save.music!==false);setSoundUI();if(!save.muted&&save.sound)Sfx.click();}
 $('btnSound').onclick=toggleMute;
-$('btnAuto').onclick=()=>{Sfx.init();Sfx.click();toggleAuto();};
 Sfx.on=save.sound;Sfx.musicOn=save.music!==false;Sfx.muted=!!save.muted;Sfx.sfxVol=save.sfxVol??0.85;Sfx.musicVol=save.musicVol??0.55;Sfx.styleIdx=save.musicStyle||0;setSoundUI();
 $('bVip').onclick=()=>boosterTap('vip');$('bArrange').onclick=()=>boosterTap('arrange');$('bJumble').onclick=()=>boosterTap('jumble');$('bTime').onclick=()=>boosterTap('time');
 $('vipCancel').onclick=()=>{Sfx.click();exitVip();checkDeadlock();};
@@ -959,11 +945,10 @@ function syncRotateGate(){const show=needRotate();rotGate.classList.toggle('hidd
 $('rotSkip').onclick=()=>{Sfx.init();Sfx.click();rotateDismissed=true;syncRotateGate();};
 window.addEventListener('resize',()=>{fitCamera();syncRotateGate();});window.addEventListener('orientationchange',()=>setTimeout(()=>{fitCamera();syncRotateGate();},250));
 document.addEventListener('contextmenu',e=>e.preventDefault());
-[['btnRestart','Restart level'],['btnSound','Toggle sound'],['btnAuto','Toggle auto-play for testing'],['btnSettings','Settings'],['bVip','Express bay booster'],['bArrange','Line up booster'],['bJumble','Repaint booster'],['bTime','2x Time booster']].forEach(p=>$(p[0]).setAttribute('aria-label',p[1]));
+[['btnRestart','Restart level'],['btnSound','Toggle sound'],['btnSettings','Settings'],['bVip','Express bay booster'],['bArrange','Line up booster'],['bJumble','Repaint booster'],['bTime','2x Time booster']].forEach(p=>$(p[0]).setAttribute('aria-label',p[1]));
 window.addEventListener('keydown',e=>{const k=e.key;if(startHandler&&!needRotate()&&(k==='Enter'||k===' ')){e.preventDefault();startHandler();return;}
   if(k==='Escape'||k==='p'||k==='P'){if(settingsOpen)closeSettings();else if(phase==='play'&&!startHandler)openSettings();}
   else if((k==='m'||k==='M')&&!startHandler){toggleMute();}
-  else if((k==='a'||k==='A')&&!startHandler){Sfx.init();toggleAuto();}
   else if((k==='r'||k==='R')&&phase==='play'&&!startHandler){Sfx.init();Sfx.click();confirmRestart();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Sfx.ctx)Sfx.ctx.suspend();}else{Sfx.resume();}});
 
@@ -976,9 +961,8 @@ function simulate(dt){gameTime+=dt;
     if(timed&&phase==='play'){timeLeft-=dt;updateTimer();if(timeLeft<=0){timeLeft=0;failLevel('time');}}
     if(winTimer>0){winTimer-=dt;if(winTimer<=0){winTimer=-1;winLevel();}}
     if(tutHideT>0){tutHideT-=dt;if(tutHideT<=0){tutHideT=0;tutStep=0;setTut('');}}
-    hintTimer+=dt;hintCheck-=dt;if(hintTimer>9&&!hintVeh&&!vipMode&&hintCheck<=0){hintCheck=0.35;const hv=pickHint();if(hv)showHand(hv);}
+    if(level<=4){hintTimer+=dt;hintCheck-=dt;if(hintTimer>9&&!hintVeh&&!vipMode&&hintCheck<=0){hintCheck=0.35;const hv=pickHint();if(hv)showHand(hv);}}
     if(hintVeh&&(hintVeh.state!=='lot'))hideHand();
-    if(autoPlay&&!vipMode){autoCooldown-=dt;if(autoCooldown<=0){const av=pickAutoMove();if(av&&isFree(av)){dispatch(av);autoCooldown=0.26;}else autoCooldown=0.14;}}
   }else if(phase==='won'){
     for(const v of vehicles)if(v.state==='drive'||(v.state==='parked'&&v.leaveT>0))updateVehicle(v,dt);
   }

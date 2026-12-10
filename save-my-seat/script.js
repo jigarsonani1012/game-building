@@ -590,8 +590,8 @@ let lot=null,vehicles=[],vehById={},occ=null,queue=[],qPass=[],walkers=[],slots=
 let level=save.level,coins=save.coins,boosters=save.boosters;
 let phase='loading';// loading|play|dialog|won|lost
 let hintCheck=0,tutTaps=0,settingsOpen=false,startHandler=null;
-let paused=false,timeLeft=0,timed=false,boardTimer=0,popCount=0,winTimer=-1,hintTimer=0,hintVeh=null,vipMode=false,leftCount=0,totalQueue=1,firstTapDone=false,levelMoves=0,usedExtraSpot=false,tutStep=0,tutHideT=0;
-function markMove(){levelMoves++;$('btnRestart').classList.remove('off');}
+let paused=false,timeLeft=0,timed=false,timerStarted=false,boardTimer=0,popCount=0,winTimer=-1,hintTimer=0,hintVeh=null,vipMode=false,leftCount=0,totalQueue=1,firstTapDone=false,levelMoves=0,usedExtraSpot=false,tutStep=0,tutHideT=0;
+function markMove(){levelMoves++;timerStarted=true;$('btnRestart').classList.remove('off');}
 function setTut(txt){if(txt){tutTip.textContent=txt;tutTip.classList.remove('hidden');}else tutTip.classList.add('hidden');}
 const raycaster=new T.Raycaster();const ndc=new T.Vector2();const groundPlane=new T.Plane(new T.Vector3(0,1,0),0);
 const vehGroup=new T.Group();scene.add(vehGroup);
@@ -618,7 +618,7 @@ function clearLevel(){
 function startLevel(n,opts){
   opts=opts||{};clearLevel();level=n;save.level=n;save.maxLevel=Math.max(save.maxLevel||1,n);persist();
   lot=generateLevel(n);occ=lot.occ;queue=lot.queue.slice();
-  timed=lot.p.timed;timeLeft=lot.p.timeLimit;popCount=0;winTimer=-1;boardTimer=0;hintTimer=0;hideHand();vipMode=false;levelMoves=0;usedExtraSpot=false;tutStep=0;tutHideT=0;setTut('');$('btnRestart').classList.add('off');vipBar.classList.add('hidden');
+  timed=lot.p.timed;timeLeft=lot.p.timeLimit;timerStarted=false;popCount=0;winTimer=-1;boardTimer=0;hintTimer=0;hideHand();vipMode=false;levelMoves=0;usedExtraSpot=false;tutStep=0;tutHideT=0;setTut('');$('btnRestart').classList.add('off');vipBar.classList.add('hidden');
   slots=[];for(let i=1;i<=7;i++)slots.push({i,x:BAY.slotX0+i*BAY.slotDX,vehicle:null,locked:i>4});lockedCount=3;vipSlot={i:0,x:BAY.slotX0,vehicle:null,vip:true};
   for(let i=1;i<=7;i++)setSlotKind(i,i<=4?'open':'locked');
   for(const lv of lot.vehicles){const S=VEH[lv.type];const mesh=makeVehicleMesh(lv.type,PALETTE[lv.color]);const c=vehCenter(lv);
@@ -661,7 +661,7 @@ function dispatch(v){
   hideHand();hintTimer=(level===1&&++tutTaps<4)?5.0:0;firstTapDone=true;
   if(tutStep===1){tutStep=2;tutHideT=3.8;setTut('Matching-color riders hop in automatically!');save.onboarded=true;persist();}
 }
-function nudge(v){v.state='nudge';v.nudgeT=0;v.flashT=0.42;}
+function nudge(v){timerStarted=true;v.state='nudge';v.nudgeT=0;v.flashT=0.42;}
 function airlift(v){if(vipSlot.vehicle)return;v.nudgeT=0;v.flashT=0;v.mat.emissive.setHex(0x000000);vipSlot.vehicle=v;v.slot=vipSlot;removeFromGrid(v);markMove();v.state='airlift';v.airT=0;v.hooked=false;v.air0={x:v.x,z:v.z,h:v.heading};if(heli.hullMat)heli.hullMat.color.setHex(PALETTE[v.color]);heli.veh=v;heli.departT=-1;heli.group.visible=true;heli.cable.visible=true;heli.hook.visible=true;Sfx.chopper();}
 function parkVehicle(v){v.state='parked';v.x=v.slot.x;v.z=BAY.zc;v.y=0;v.heading=BAY.yaw;v.mesh.interior.visible=true;v.roofT=0.26;v.popT=0.28;spawnDust(v.x,v.z+v.mesh.L/2,0.6);checkDeadlock();}
 function canLeaveBay(v){for(const o of vehicles){if(o===v||o.state!=='drive'||o.phaseName!=='leaving')continue;if(o.z>-2.8&&o.x>=v.x-(v.mesh.W+o.mesh.L)*0.5-5.8&&o.x<=v.x+(v.mesh.L+o.mesh.L)*0.5+1.4)return false;if(o.z<1.3&&Math.abs(o.x-v.x)<(v.mesh.W+o.mesh.W)*0.5+1.2)return false;}return true;}
@@ -964,7 +964,7 @@ function simulate(dt){gameTime+=dt;
   if(phase==='play'&&!paused){
     for(const v of vehicles)if(v.state!=='gone')updateVehicle(v,dt);
     updateQueue(dt);
-    if(timed&&phase==='play'){timeLeft-=dt;updateTimer();if(timeLeft<=0){timeLeft=0;failLevel('time');}}
+    if(timed&&phase==='play'&&timerStarted&&winTimer<0){timeLeft-=dt;updateTimer();if(timeLeft<=0){timeLeft=0;failLevel('time');}}
     if(winTimer>0){winTimer-=dt;if(winTimer<=0){winTimer=-1;winLevel();}}
     if(tutHideT>0){tutHideT-=dt;if(tutHideT<=0){tutHideT=0;tutStep=0;setTut('');}}
     if(level<=4){hintTimer+=dt;hintCheck-=dt;if(hintTimer>9&&!hintVeh&&!vipMode&&hintCheck<=0){hintCheck=0.35;const hv=pickHint();if(hv)showHand(hv);}}

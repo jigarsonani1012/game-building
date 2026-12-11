@@ -4577,78 +4577,141 @@ function drawBoard(lv) {
     var nBW = pNBR[0] - pNBL[0], nBH = pNBR[1] - pNTL[1];
     drawNeonDecor(ctx, pNBL[0], pNTL[1], nBW, nBH, now, Math.min(nBW, nBH) * 0.068);
   } else if (bt.finish === 'sakura') {
-    // unified Japanese sakura tree: every blossom anchored on branch curves + pulsing animation glow
+    // pre-rendered notched sakura blossom sprites + cached full tree canvas (zero per-frame tree/blossom cost)
     ctx.save();
-    function qW(a, b, c, t) {
-      var u = 1 - t;
-      return [u * u * a[0] + 2 * u * t * b[0] + t * t * c[0], u * u * a[1] + 2 * u * t * b[1] + t * t * c[1]];
+    if (!window._sakuraSprites) {
+      var sCols = ['rgba(255,241,242,.94)', 'rgba(251,207,232,.92)', 'rgba(249,168,212,.88)', 'rgba(244,114,182,.84)', 'rgba(253,164,175,.86)'];
+      window._sakuraSprites = sCols.map(function (col) {
+        var sc = document.createElement('canvas'); sc.width = 72; sc.height = 72;
+        var sg = sc.getContext('2d'), r = 30;
+        sg.translate(36, 36);
+        sg.fillStyle = col; sg.strokeStyle = 'rgba(190,24,93,.22)'; sg.lineWidth = 1.3;
+        for (var p = 0; p < 5; p++) {
+          sg.save(); sg.rotate(p * TAU / 5);
+          sg.beginPath(); sg.moveTo(0, 0);
+          sg.bezierCurveTo(r * .34, -r * .28, r * .86, -r * .34, r * .98, -r * .11);
+          sg.lineTo(r * .83, 0); sg.lineTo(r * .98, r * .11);
+          sg.bezierCurveTo(r * .86, r * .34, r * .34, r * .28, 0, 0);
+          sg.fill(); sg.stroke(); sg.restore();
+        }
+        sg.fillStyle = 'rgba(236,72,153,.24)'; sg.beginPath(); sg.arc(0, 0, r * .34, 0, TAU); sg.fill();
+        sg.strokeStyle = 'rgba(190,24,93,.52)'; sg.lineWidth = 1.2;
+        for (var st = 0; st < 6; st++) {
+          var sa = st * TAU / 6;
+          sg.beginPath(); sg.moveTo(0, 0); sg.lineTo(Math.cos(sa) * r * .30, Math.sin(sa) * r * .30); sg.stroke();
+        }
+        sg.fillStyle = 'rgba(190,24,93,.82)'; sg.beginPath(); sg.arc(0, 0, r * .16, 0, TAU); sg.fill();
+        sg.fillStyle = 'rgba(253,224,71,.96)'; sg.beginPath(); sg.arc(0, 0, r * .085, 0, TAU); sg.fill();
+        return sc;
+      });
     }
-    var m0 = [-hx * .94, -hy * .78], m1 = [-hx * .58, -hy * .06], m2 = [-hx * .26, hy * .56];
-    var r0 = qW(m0, m1, m2, .56), r1 = [-hx * .10, hy * .32], r2 = [hx * .26, hy * .46];
-    var l0 = qW(m0, m1, m2, .50), l1 = [-hx * .70, hy * .22], l2 = [-hx * .76, hy * .54];
-    var t0 = qW(r0, r1, r2, .45), t1 = [-hx * .04, hy * .56], t2 = [hx * .08, hy * .74];
-    // animated soft pink canopy glow
-    var glowA = 0.22 + 0.08 * Math.sin(now * 2.2);
-    var sp0 = proj(-hx * .34, hy * .38, 0);
-    var spg = ctx.createRadialGradient(sp0[0], sp0[1], 0, sp0[0], sp0[1], cellPx * 3.1);
-    spg.addColorStop(0, 'rgba(244,114,182,' + glowA.toFixed(2) + ')'); spg.addColorStop(1, 'rgba(255,241,242,0)');
-    ctx.fillStyle = spg; ctx.beginPath(); ctx.arc(sp0[0], sp0[1], cellPx * 3.1, 0, TAU); ctx.fill();
-    // canopy cloud puffs centered directly over branch tips
-    ctx.fillStyle = 'rgba(249,168,212,.26)';
-    [m2, r2, l2, t2].forEach(function (wpt, idx) {
-      var cp = proj(wpt[0], wpt[1], 0);
-      ctx.beginPath(); ctx.arc(cp[0], cp[1], (0.58 + (idx % 2) * 0.12) * cp[2], 0, TAU); ctx.fill();
-    });
-    // draw connected trunk & forked branches
-    function strokeBranch(a, b, c, lw) {
-      var pa = proj(a[0], a[1], 0), pb = proj(b[0], b[1], 0), pc = proj(c[0], c[1], 0);
-      ctx.lineWidth = lw;
-      ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.quadraticCurveTo(pb[0], pb[1], pc[0], pc[1]); ctx.stroke();
-    }
-    ctx.strokeStyle = 'rgba(74,28,45,.52)'; ctx.lineCap = 'round';
-    strokeBranch(m0, m1, m2, Math.max(3.2, cellPx * .15));
-    strokeBranch(r0, r1, r2, Math.max(2.2, cellPx * .09));
-    strokeBranch(l0, l1, l2, Math.max(2.0, cellPx * .08));
-    strokeBranch(t0, t1, t2, Math.max(1.5, cellPx * .058));
-    function boardBlossom(wpt, rad, col, rot, alphaMul) {
-      var bc = proj(wpt[0], wpt[1], 0), pr = rad * bc[2], r0 = rot || 0, am = alphaMul === undefined ? 1 : alphaMul;
-      ctx.save();
-      if (am < 1) ctx.globalAlpha *= am;
-      ctx.fillStyle = col;
-      for (var p = 0; p < 5; p++) {
-        var a = p * TAU / 5 + wpt[0] * .25 + r0;
-        ctx.beginPath(); ctx.ellipse(bc[0] + Math.cos(a) * pr * .55, bc[1] + Math.sin(a) * pr * .55, pr * .45, pr * .29, a, 0, TAU); ctx.fill();
+    var _sSprites = window._sakuraSprites;
+    var skKey = hx + ',' + hy + ',' + Math.round(cam.F) + ',' + Math.round(cam.cx) + ',' + Math.round(cam.cy) + ',' + W + 'x' + H + 'x' + DPR;
+    if (!window._sakuraTreeCache || window._sakuraTreeCache.key !== skKey) {
+      var tc = (window._sakuraTreeCache && window._sakuraTreeCache.cv) || document.createElement('canvas');
+      tc.width = Math.max(1, Math.round(W * DPR)); tc.height = Math.max(1, Math.round(H * DPR));
+      var tctx = tc.getContext('2d');
+      tctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      function qW(a, b, c, t) {
+        var u = 1 - t;
+        return [u * u * a[0] + 2 * u * t * b[0] + t * t * c[0], u * u * a[1] + 2 * u * t * b[1] + t * t * c[1]];
       }
-      ctx.fillStyle = 'rgba(190,24,93,.72)'; ctx.beginPath(); ctx.arc(bc[0], bc[1], pr * .2, 0, TAU); ctx.fill();
-      ctx.fillStyle = 'rgba(253,224,71,.92)'; ctx.beginPath(); ctx.arc(bc[0], bc[1], pr * .11, 0, TAU); ctx.fill();
+      var m0 = [-hx * 1.06, -hy * .92], m1 = [-hx * .64, -hy * .08], m2 = [-hx * .28, hy * .66];
+      var r0 = qW(m0, m1, m2, .56), r1 = [-hx * .10, hy * .42], r2 = [hx * .16, hy * .72];
+      var l0 = qW(m0, m1, m2, .48), l1 = [-hx * .80, hy * .24], l2 = [-hx * .82, hy * .64];
+      var w0 = qW(l0, l1, l2, .55), w1 = [-hx * .92, hy * .44], w2 = [-hx * .94, hy * .78];
+      var s0 = [hx * 1.06, hy * .20], s1 = [hx * .72, hy * .50], s2 = [hx * .34, hy * .78];
+      var sb0 = qW(s0, s1, s2, .48), sb1 = [hx * .78, hy * .66], sb2 = [hx * .64, hy * .86];
+      var sp0 = proj(-hx * .42, hy * .52, 0), sp1 = proj(hx * .62, hy * .58, 0);
+      var spg = tctx.createRadialGradient(sp0[0], sp0[1], 0, sp0[0], sp0[1], cellPx * 3.1);
+      spg.addColorStop(0, 'rgba(244,114,182,.24)'); spg.addColorStop(1, 'rgba(255,241,242,0)');
+      tctx.fillStyle = spg; tctx.beginPath(); tctx.arc(sp0[0], sp0[1], cellPx * 3.1, 0, TAU); tctx.fill();
+      var spg2 = tctx.createRadialGradient(sp1[0], sp1[1], 0, sp1[0], sp1[1], cellPx * 2.4);
+      spg2.addColorStop(0, 'rgba(244,114,182,.20)'); spg2.addColorStop(1, 'rgba(255,241,242,0)');
+      tctx.fillStyle = spg2; tctx.beginPath(); tctx.arc(sp1[0], sp1[1], cellPx * 2.4, 0, TAU); tctx.fill();
+      function strokeBranchCached(a, b, c, wStart, wEnd) {
+        var N = 12, left = [], right = [];
+        for (var bi2 = 0; bi2 <= N; bi2++) {
+          var t = bi2 / N, pt = qW(a, b, c, t);
+          var p = proj(pt[0], pt[1], 0);
+          var tx = 2 * (1 - t) * (b[0] - a[0]) + 2 * t * (c[0] - b[0]);
+          var ty = 2 * (1 - t) * (b[1] - a[1]) + 2 * t * (c[1] - b[1]);
+          var p2 = proj(pt[0] + tx * 0.05, pt[1] + ty * 0.05, 0);
+          var dx = p2[0] - p[0], dy = p2[1] - p[1], dl = Math.hypot(dx, dy) || 1;
+          var nx = -dy / dl, ny = dx / dl, hw = lerp(wStart, wEnd, t) * 0.5;
+          left.push([p[0] + nx * hw, p[1] + ny * hw]);
+          right.push([p[0] - nx * hw, p[1] - ny * hw]);
+        }
+        tctx.fillStyle = '#5c2638';
+        tctx.beginPath(); tctx.moveTo(left[0][0], left[0][1]);
+        for (var iL = 1; iL <= N; iL++) tctx.lineTo(left[iL][0], left[iL][1]);
+        for (var iR = N; iR >= 0; iR--) tctx.lineTo(right[iR][0], right[iR][1]);
+        tctx.closePath(); tctx.fill();
+        tctx.strokeStyle = 'rgba(157,78,104,.28)'; tctx.lineWidth = Math.max(1, wStart * .16); tctx.lineCap = 'round';
+        tctx.beginPath(); tctx.moveTo(left[1][0], left[1][1]);
+        for (var iH = 2; iH < N; iH++) tctx.lineTo(left[iH][0], left[iH][1]);
+        tctx.stroke();
+      }
+      strokeBranchCached(m0, m1, m2, Math.max(7.5, cellPx * .30), Math.max(1.8, cellPx * .055));
+      strokeBranchCached(r0, r1, r2, Math.max(3.6, cellPx * .13), Math.max(1.2, cellPx * .04));
+      strokeBranchCached(l0, l1, l2, Math.max(3.4, cellPx * .12), Math.max(1.2, cellPx * .04));
+      strokeBranchCached(w0, w1, w2, Math.max(2.0, cellPx * .075), Math.max(1.0, cellPx * .035));
+      strokeBranchCached(s0, s1, s2, Math.max(4.4, cellPx * .16), Math.max(1.3, cellPx * .045));
+      strokeBranchCached(sb0, sb1, sb2, Math.max(2.2, cellPx * .08), Math.max(1.0, cellPx * .035));
+      function srT(seed) { var v = Math.sin(seed) * 43758.5453; return v - Math.floor(v); }
+      var bScale = Math.max(1, (hx + hy) / 5.2);
+      var subCnt = (lv.nodes && lv.nodes.length > 36) ? 4 : 3;
+      var anchors = [
+        qW(m0, m1, m2, .68), qW(m0, m1, m2, .85), m2,
+        qW(l0, l1, l2, .55), l2, qW(w0, w1, w2, .6), w2,
+        qW(r0, r1, r2, .52), r2,
+        qW(s0, s1, s2, .42), qW(s0, s1, s2, .75), s2, qW(sb0, sb1, sb2, .58), sb2
+      ];
+      if (bScale > 1.25) anchors.push([0, hy * .78], qW(m0, m1, m2, .50), qW(s0, s1, s2, .22));
+      for (var ai = 0; ai < anchors.length; ai++) {
+        var anc = anchors[ai];
+        for (var sub = 0; sub < subCnt; sub++) {
+          var sd = ai * 13.7 + sub * 5.3;
+          var ox = (srT(sd + 1) - 0.5) * 0.58 * (0.65 + 0.35 * bScale);
+          var oy = (srT(sd + 2) - 0.5) * 0.46 * (0.65 + 0.35 * bScale);
+          var rad = (0.21 + srT(sd + 3) * 0.15) * (0.85 + 0.15 * bScale);
+          var bc = proj(anc[0] + ox, anc[1] + oy, 0), sz = rad * bc[2] * 2.4;
+          var spr = _sSprites[(ai + sub) % _sSprites.length];
+          tctx.drawImage(spr, bc[0] - sz * .5, bc[1] - sz * .5, sz, sz);
+        }
+      }
+      [[-hx * .64, -hy * .78, .3], [-hx * .48, -hy * .84, 1.1], [hx * .58, -hy * .76, -.5], [hx * .74, -hy * .68, .8], [hx * .42, -hy * .82, 1.8]].forEach(function (fp) {
+        var fpp = proj(fp[0], fp[1], 0);
+        tctx.fillStyle = 'rgba(244,114,182,.36)';
+        tctx.beginPath(); tctx.ellipse(fpp[0], fpp[1], cellPx * .095, cellPx * .052, fp[2], 0, TAU); tctx.fill();
+      });
+      window._sakuraTreeCache = { key: skKey, cv: tc };
+    }
+    ctx.drawImage(window._sakuraTreeCache.cv, 0, 0, W, H);
+    function boardBlossom(wpt, rad, colIdx, rot, alphaMul) {
+      var bc = proj(wpt[0], wpt[1], 0), sz = rad * bc[2] * 2.4;
+      var spr = _sSprites[(colIdx | 0) % _sSprites.length];
+      ctx.save();
+      if (alphaMul !== undefined && alphaMul < 1) ctx.globalAlpha *= alphaMul;
+      ctx.translate(bc[0], bc[1]); ctx.rotate(rot || 0);
+      ctx.drawImage(spr, -sz * .5, -sz * .5, sz, sz);
       ctx.restore();
     }
-    [
-      [qW(l0, l1, l2, .52), .26, 'rgba(249,168,212,.62)'],
-      [l2, .30, 'rgba(244,114,182,.58)'],
-      [qW(m0, m1, m2, .72), .27, 'rgba(251,207,232,.68)'],
-      [qW(m0, m1, m2, .90), .31, 'rgba(255,241,242,.76)'],
-      [m2, .34, 'rgba(249,168,212,.66)'],
-      [qW(t0, t1, t2, .55), .25, 'rgba(244,114,182,.56)'],
-      [t2, .28, 'rgba(255,241,242,.72)'],
-      [qW(r0, r1, r2, .55), .27, 'rgba(249,168,212,.62)'],
-      [qW(r0, r1, r2, .82), .26, 'rgba(244,114,182,.56)'],
-      [r2, .29, 'rgba(251,207,232,.70)']
-    ].forEach(function (bl) { boardBlossom(bl[0], bl[1], bl[2]); });
-    // petals & occasional whole 5-petal flowers drifting in randomized directions each cycle
+    // petals & occasional whole 5-petal flowers drifting across full board in randomized directions
     function srW(seed) { var v = Math.sin(seed) * 43758.5453; return v - Math.floor(v); }
-    for (var dp = 0; dp < 7; dp++) {
+    var dpCnt = (lv.nodes && lv.nodes.length > 36) ? 12 : 8;
+    for (var dp = 0; dp < dpCnt; dp++) {
       var spd = 0.068 + dp * 0.011, ph = now * spd + dp * 0.19;
       var cyc = Math.floor(ph), u = ph - cyc;
-      var sx = lerp(-hx * 0.72, hx * 0.35, srW(cyc * 13.7 + dp * 3.3));
-      var sy = lerp(hy * 0.10, hy * 0.74, srW(cyc * 27.1 + dp * 5.9));
+      var sx = lerp(-hx * 0.80, hx * 0.80, srW(cyc * 13.7 + dp * 3.3));
+      var sy = lerp(hy * 0.14, hy * 0.78, srW(cyc * 27.1 + dp * 5.9));
       var ang = lerp(-Math.PI * 0.88, -Math.PI * 0.12, srW(cyc * 43.3 + dp * 7.1));
       var dist = lerp(hx * 0.95, hx * 1.95, srW(cyc * 59.9 + dp * 9.7));
       var wx = sx + Math.cos(ang) * dist * u + Math.sin(now * 1.6 + dp * 2.1) * 0.24;
       var wy = sy + Math.sin(ang) * dist * u + Math.cos(now * 1.2 + dp) * 0.16;
-      var p2 = proj(wx, wy, 0.01), pa = Math.sin(u * Math.PI) * 0.72;
+      var p2 = proj(wx, wy, 0.01), pa = Math.sin(u * Math.PI) * 0.78;
       var spinDir = srW(cyc * 71.1 + dp) > 0.5 ? 1 : -1;
-      ctx.fillStyle = dp % 2 ? 'rgba(244,114,182,' + pa.toFixed(2) + ')' : 'rgba(255,241,242,' + (pa * 1.15).toFixed(2) + ')';
+      ctx.fillStyle = dp % 2 ? 'rgba(244,114,182,' + pa.toFixed(2) + ')' : 'rgba(251,207,232,' + (pa * 1.1).toFixed(2) + ')';
       ctx.beginPath(); ctx.ellipse(p2[0], p2[1], cellPx * .09, cellPx * .05, spinDir * now * (1.1 + dp * 0.15) + dp, 0, TAU); ctx.fill();
     }
     for (var ff = 0; ff < 3; ff++) {
@@ -4656,15 +4719,15 @@ function drawBoard(lv) {
       var fCyc = Math.floor(fPh), fU = fPh - fCyc;
       if (fU < 0.80) {
         var u0 = fU / 0.80;
-        var fsx = lerp(-hx * 0.68, hx * 0.28, srW(fCyc * 19.3 + ff * 4.1));
-        var fsy = lerp(hy * 0.18, hy * 0.72, srW(fCyc * 31.7 + ff * 6.3));
+        var fsx = lerp(-hx * 0.72, hx * 0.72, srW(fCyc * 19.3 + ff * 4.1));
+        var fsy = lerp(hy * 0.18, hy * 0.74, srW(fCyc * 31.7 + ff * 6.3));
         var fang = lerp(-Math.PI * 0.86, -Math.PI * 0.14, srW(fCyc * 47.9 + ff * 8.7));
         var fdist = lerp(hx * 0.85, hx * 1.85, srW(fCyc * 67.1 + ff * 11.3));
         var fwx = fsx + Math.cos(fang) * fdist * u0 + Math.sin(now * 1.5 + ff * 2.8) * 0.28;
         var fwy = fsy + Math.sin(fang) * fdist * u0 + Math.cos(now * 1.1 + ff) * 0.18;
         var fSpin = (srW(fCyc * 83.7 + ff) > 0.5 ? 1 : -1) * now * (1.2 + ff * 0.35);
-        var fa = Math.sin(u0 * Math.PI) * 0.84;
-        boardBlossom([fwx, fwy], 0.21 - ff * 0.02, fCyc % 2 ? 'rgba(255,241,242,.90)' : 'rgba(249,168,212,.86)', fSpin, fa);
+        var fa = Math.sin(u0 * Math.PI) * 0.86;
+        boardBlossom([fwx, fwy], 0.21 - ff * 0.02, fCyc % 2 ? 0 : 2, fSpin, fa);
       }
     }
     ctx.restore();

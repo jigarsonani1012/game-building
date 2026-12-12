@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#7b5cff" />
+<title>Logic Chain Master – Link the Hidden Numbers</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body data-mode="title">
+<canvas id="cv"></canvas>
+
+<div id="stage">
+  <!-- ================= TITLE ================= -->
+  <section id="title" class="screen" aria-label="Title">
+    <div class="logo">
+      <svg viewBox="0 0 420 236" role="img" aria-label="Logic Chain Master">
+        <defs>
+          <linearGradient id="gy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbb0"/><stop offset=".55" stop-color="#ffe14a"/><stop offset="1" stop-color="#ffb41f"/></linearGradient>
+          <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f1f4ff"/><stop offset="1" stop-color="#cfd8ff"/></linearGradient>
+        </defs>
+        <g transform="rotate(-4 210 118)" font-family="'Arial Rounded MT Bold','Nunito','Varela Round','Trebuchet MS',system-ui,sans-serif" font-weight="900" text-anchor="middle" stroke-linejoin="round" stroke-linecap="round">
+          <text x="210" y="106" font-size="80" textLength="392" lengthAdjust="spacingAndGlyphs" fill="#2a0c78" stroke="#2a0c78" stroke-width="26">Logic Chain</text>
+          <text x="210" y="98" font-size="80" textLength="392" lengthAdjust="spacingAndGlyphs" fill="#5b2bd0" stroke="#5b2bd0" stroke-width="22">Logic Chain</text>
+          <text x="210" y="98" font-size="80" textLength="392" lengthAdjust="spacingAndGlyphs" fill="url(#gy)" stroke="#5b2bd0" stroke-width="14" paint-order="stroke">Logic Chain</text>
+          <text x="214" y="210" font-size="104" textLength="300" lengthAdjust="spacingAndGlyphs" fill="#2a0c78" stroke="#2a0c78" stroke-width="28">Master</text>
+          <text x="214" y="202" font-size="104" textLength="300" lengthAdjust="spacingAndGlyphs" fill="#5b2bd0" stroke="#5b2bd0" stroke-width="24">Master</text>
+          <text x="214" y="202" font-size="104" textLength="300" lengthAdjust="spacingAndGlyphs" fill="url(#gw)" stroke="#5b2bd0" stroke-width="15" paint-order="stroke">Master</text>
+        </g>
+        <g stroke="#fff" stroke-width="4" stroke-linejoin="round">
+          <path d="M26 150 l7 14 15 2 -11 10 3 15 -14 -8 -14 8 3 -15 -11 -10 15 -2z" fill="#ff8a3d" transform="scale(.8) translate(-8 36)"/>
+          <path d="M392 168 l7 14 15 2 -11 10 3 15 -14 -8 -14 8 3 -15 -11 -10 15 -2z" fill="#6fe35a" transform="scale(.75) translate(120 20)"/>
+          <circle cx="62" cy="214" r="9" fill="#35c8ff"/><circle cx="360" cy="222" r="7" fill="#ff5fa8"/>
+        </g>
+      </svg>
+    </div>
+    <div id="demoslot"></div>
+    <div class="tbtns">
+      <button id="btnPlay" class="btn green big" aria-label="Play"><span>PLAY</span><small id="playSub">Level 1</small></button>
+      <button id="btnDaily" class="dailybtn" aria-label="Daily puzzle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 9.5h18"/><path d="M12 12.2l1.2 2.4 2.6.4-1.9 1.8.4 2.6-2.3-1.2-2.3 1.2.4-2.6-1.9-1.8 2.6-.4z" fill="currentColor" stroke="none"/></svg>
+        <span>DAILY PUZZLE</span>
+        <span class="dbadge" id="dailyBadge">Today</span>
+      </button>
+      <div class="trow">
+        <button class="icbtn" id="tGal" aria-label="Painting gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5" fill="currentColor" stroke="none"/><path d="M4 17l4.5-4.5 3.5 3.5 3-3 5 4"/></svg></button>
+        <button class="icbtn" id="tShop" aria-label="Pointer shop"><span class="shopdot"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-4.5h13L20 9"/><path d="M4 9a2.5 2.5 0 0 0 4 0 2.5 2.5 0 0 0 4 0 2.5 2.5 0 0 0 4 0 2.5 2.5 0 0 0 4 0"/><path d="M6 11v9h12v-9"/></svg></button>
+        <button class="icbtn" id="tLevels" aria-label="Level select"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2.4"/><rect x="13" y="3" width="8" height="8" rx="2.4"/><rect x="3" y="13" width="8" height="8" rx="2.4"/><rect x="13" y="13" width="8" height="8" rx="2.4"/></svg></button>
+        <button class="icbtn" id="tHelp" aria-label="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 9a3.9 3.9 0 1 1 5.6 3.5c-1.2.7-1.8 1.4-1.8 2.7"/><circle cx="12" cy="19.2" r=".6" fill="currentColor"/></svg></button>
+        <button class="icbtn" id="tSet" aria-label="Settings"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13.5c.04-.5.04-1 0-1.5l2.1-1.6a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.6-.22l-2.48 1a7.4 7.4 0 0 0-1.3-.75l-.38-2.65a.5.5 0 0 0-.5-.42h-4a.5.5 0 0 0-.5.42l-.38 2.65c-.46.2-.9.44-1.3.75l-2.48-1a.5.5 0 0 0-.6.22l-2 3.46a.5.5 0 0 0 .12.64L4.6 12c-.04.5-.04 1 0 1.5l-2.1 1.6a.5.5 0 0 0-.12.64l2 3.46a.5.5 0 0 0 .6.22l2.48-1c.4.3.84.56 1.3.75l.38 2.65a.5.5 0 0 0 .5.42h4a.5.5 0 0 0 .5-.42l.38-2.65c.46-.2.9-.44 1.3-.75l2.48 1a.5.5 0 0 0 .6-.22l2-3.46a.5.5 0 0 0-.12-.64zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HUD ================= -->
+  <section id="hud" class="screen" aria-label="Game">
+    <div class="topbar">
+      <button class="icbtn" id="btnMenu" aria-label="Level select"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2.4"/><rect x="13" y="3" width="8" height="8" rx="2.4"/><rect x="3" y="13" width="8" height="8" rx="2.4"/><rect x="13" y="13" width="8" height="8" rx="2.4"/></svg></button>
+      <div class="pill"><small id="lvlLbl">LEVEL</small><b id="lvlNum">1</b></div>
+      <button class="icbtn" id="btnSet" aria-label="Settings"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13.5c.04-.5.04-1 0-1.5l2.1-1.6a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.6-.22l-2.48 1a7.4 7.4 0 0 0-1.3-.75l-.38-2.65a.5.5 0 0 0-.5-.42h-4a.5.5 0 0 0-.5.42l-.38 2.65c-.46.2-.9.44-1.3.75l-2.48-1a.5.5 0 0 0-.6.22l-2 3.46a.5.5 0 0 0 .12.64L4.6 12c-.04.5-.04 1 0 1.5l-2.1 1.6a.5.5 0 0 0-.12.64l2 3.46a.5.5 0 0 0 .6.22l2.48-1c.4.3.84.56 1.3.75l.38 2.65a.5.5 0 0 0 .5.42h4a.5.5 0 0 0 .5-.42l.38-2.65c.46-.2.9-.44 1.3-.75l2.48 1a.5.5 0 0 0 .6-.22l2-3.46a.5.5 0 0 0-.12-.64zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2"/></svg></button>
+    </div>
+    <div id="trackWrap"><span id="trackLabel">HIDDEN NUMBERS</span><div id="tracker"></div></div>
+    <div id="tip"><div id="tipText"></div></div>
+    <div id="boardslot"></div>
+    <div class="bottombar">
+      <div class="botLeft">
+        <button class="icbtn" id="btnRestart" aria-label="Restart level"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 3.5v5h-5"/></svg></button>
+      </div>
+      <div class="rating"><div class="hearts3" id="hearts3"></div><div id="missTxt">Hearts 3/3</div></div>
+      <button class="btn" id="btnHint" aria-label="Hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6.2 6.2 0 0 0-3.6 11.3c.7.5 1.1 1.2 1.1 2V17h5v-.7c0-.8.4-1.5 1.1-2A6.2 6.2 0 0 0 12 3z" fill="#fff6c2"/></svg><span class="hcnt" id="hintLeft">2</span></button>
+    </div>
+  </section>
+</div>
+
+<!-- ================= WIN ================= -->
+<div class="overlay" id="winOv" role="dialog" aria-label="Level complete">
+  <div class="card">
+    <h2>Level Complete!</h2>
+    <div class="artFrame" id="winArtFrame" title="Tap to zoom painting"><canvas id="winArtCv"></canvas><span class="artHint">Tap to zoom</span></div>
+    <div class="artCap" id="winArtTitle"></div>
+    <div class="stat"><div>Mistakes<b id="wMiss">0</b></div><div>Hints<b id="wHints">0</b></div><div>Coins<b id="wCoins" style="color:#c67a00">+0</b></div></div>
+    <p id="winMsg"></p>
+    <div class="winActions">
+      <button class="btn green big" id="btnNext"><span>NEXT LEVEL</span></button>
+      <div class="winSubRow"><button class="btn ghost" id="btnReplay">Replay</button><button class="btn ghost" id="btnWinGal">Gallery</button><button class="btn ghost" id="btnWinLevels">Levels</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= LEVELS ================= -->
+<div class="overlay" id="lvOv" role="dialog" aria-label="Level select">
+  <div class="card">
+    <button class="icbtn xbtn" id="lvClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <button class="icbtn xbtn" id="lvHome" aria-label="Title screen" style="right:auto;left:calc(var(--u)*12)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2 2.8 11.4a1 1 0 0 0 .7 1.7H5V20a1 1 0 0 0 1 1h4v-5.5h4V21h4a1 1 0 0 0 1-1v-6.9h1.5a1 1 0 0 0 .7-1.7z"/></svg></button>
+    <h2>Levels</h2>
+    <div id="lvStats"></div>
+    <div id="lvGrid"></div>
+    <button class="linkbtn" id="btnReset">Reset progress</button>
+  </div>
+</div>
+
+<!-- ================= HELP ================= -->
+<div class="overlay" id="helpOv" role="dialog" aria-label="How to play">
+  <div class="card">
+    <h2>How to Play</h2>
+    <div class="how-sub">Connect every disc in one continuous chain!</div>
+    <div class="how">
+      <div class="how-card">
+        <div class="how-vis" aria-hidden="true">
+          <svg viewBox="0 0 88 66">
+            <line x1="20" y1="42" x2="44" y2="22" stroke="#2f80ff" stroke-width="5.5" stroke-linecap="round"/>
+            <line x1="44" y1="22" x2="68" y2="42" stroke="#2f80ff" stroke-width="5.5" stroke-linecap="round"/>
+            <circle cx="20" cy="42" r="12" fill="#3a8cff" stroke="#fff" stroke-width="2"/>
+            <circle cx="44" cy="22" r="12" fill="#3a8cff" stroke="#fff" stroke-width="2"/>
+            <circle cx="68" cy="42" r="12" fill="#b8c3f2" stroke="#fff" stroke-width="2"/>
+            <text x="20" y="46.5" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">1</text>
+            <text x="44" y="26.5" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">2</text>
+            <text x="68" y="46.5" text-anchor="middle" fill="#2e2c6b" font-size="13" font-weight="900">3</text>
+          </svg>
+        </div>
+        <div class="how-txt">
+          <div class="how-t">1. Connect in Order</div>
+          <div class="how-d">Drag from <b>1 &rarr; 2 &rarr; 3&hellip;</b> (or tap the next disc) to build the chain.</div>
+        </div>
+      </div>
+
+      <div class="how-card">
+        <div class="how-vis" aria-hidden="true">
+          <svg viewBox="0 0 88 66">
+            <circle cx="22" cy="18" r="7" fill="#d9dff7"/><circle cx="44" cy="18" r="7" fill="#d9dff7"/><circle cx="66" cy="18" r="7" fill="#d9dff7"/>
+            <circle cx="22" cy="48" r="7" fill="#d9dff7"/><circle cx="44" cy="48" r="7" fill="#d9dff7"/><circle cx="66" cy="48" r="7" fill="#d9dff7"/>
+            <line x1="22" y1="48" x2="66" y2="18" stroke="#6c5ce7" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+            <line x1="22" y1="18" x2="66" y2="48" stroke="#2f80ff" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="44" cy="33" r="10.5" fill="#3a8cff" stroke="#fff" stroke-width="2"/>
+            <path d="M44 12v42M24 33h40" stroke="#2f80ff" stroke-width="2" stroke-dasharray="3 3" opacity=".55"/>
+          </svg>
+        </div>
+        <div class="how-txt">
+          <div class="how-t">2. Diagonals &amp; Crossing OK</div>
+          <div class="how-d">Move to any <b>neighbouring disc</b> &mdash; straight or diagonal. Lines <b>may cross</b>.</div>
+        </div>
+      </div>
+
+      <div class="how-card">
+        <div class="how-vis" aria-hidden="true">
+          <svg viewBox="0 0 88 66">
+            <circle cx="28" cy="34" r="15" fill="#9ea3b8" stroke="#fff" stroke-width="2.5"/>
+            <circle cx="28" cy="34" r="10" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/>
+            <text x="28" y="39" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">?</text>
+            <circle cx="62" cy="34" r="14" fill="#ffc93c" stroke="#d98b00" stroke-width="2"/>
+            <path d="M62 25a5.5 5.5 0 0 0-3.5 9.8c.8.7 1.2 1.4 1.2 2.2h4.6c0-.8.4-1.5 1.2-2.2A5.5 5.5 0 0 0 62 25Zm-2 15h4" fill="none" stroke="#5c3600" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="how-txt">
+          <div class="how-t">3. Deduce Blank Discs</div>
+          <div class="how-d">Blank discs hide their number. Check <b>Hidden Numbers</b> at the top or use <b>Hints</b> (Level 3+).</div>
+        </div>
+      </div>
+
+      <div class="how-card">
+        <div class="how-vis" aria-hidden="true">
+          <svg viewBox="0 0 88 66">
+            <path d="M24 44s-9-6.2-9-12.4a5.2 5.2 0 0 1 9-3.5 5.2 5.2 0 0 1 9 3.5C33 37.8 24 44 24 44Z" fill="#ff4d79" stroke="#5331a6" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M44 44s-9-6.2-9-12.4a5.2 5.2 0 0 1 9-3.5 5.2 5.2 0 0 1 9 3.5C53 37.8 44 44 44 44Z" fill="#ff4d79" stroke="#5331a6" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M64 44s-9-6.2-9-12.4a5.2 5.2 0 0 1 9-3.5 5.2 5.2 0 0 1 9 3.5C73 37.8 64 44 64 44Z" fill="#d9dcf0" stroke="#9aa0c8" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="how-txt">
+          <div class="how-t">4. Watch Your 3 Hearts</div>
+          <div class="how-d">Wrong guesses on <b>blank discs</b> cost <b>1 Heart</b>. Wrong visible numbers never cost a heart!</div>
+        </div>
+      </div>
+    </div>
+    <div class="row"><button class="btn green" id="helpOk">Got it!</button></div>
+  </div>
+</div>
+
+<!-- ================= RESTART CONFIRM ================= -->
+<div class="overlay" id="rstOv" role="dialog" aria-label="Confirm restart">
+  <div class="card">
+    <h2 id="rstTitle">Restart Level?</h2>
+    <p>Your current links and progress on this board will be reset.</p>
+    <div class="row">
+      <button class="btn ghost" id="rstCancel">Cancel</button>
+      <button class="btn red" id="rstOk">Restart</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= OUT OF HEARTS ================= -->
+<div class="overlay" id="failOv" role="dialog" aria-label="Out of hearts">
+  <div class="card">
+    <h2>Out of Hearts!</h2>
+    <p id="failMsg">You ran out of hearts. Continue with +1 Heart or retry this level.</p>
+    <div class="row">
+      <button class="btn ghost" id="failRetry">Retry</button>
+      <button class="btn green" id="failCont"><span id="failContTxt">+1 Heart (20)</span></button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================= GALLERY ================= -->
+<div class="overlay" id="galOv" role="dialog" aria-label="Painting gallery">
+  <div class="card">
+    <button class="icbtn xbtn" id="galClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h2>Gallery</h2>
+    <p id="galSub">Every completed level unlocks its painting.</p>
+    <div id="ggrid"></div>
+  </div>
+</div>
+
+<!-- ================= DAILY SHOWCASE ================= -->
+<div class="overlay" id="dailyOv" role="dialog" aria-label="Completed daily puzzle">
+  <div class="card">
+    <button class="icbtn xbtn" id="dailyClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h2>Daily Showcase</h2>
+    <div class="artFrame" id="dArtFrame" title="Tap to zoom painting"><canvas id="dArtCv"></canvas><span class="artHint">Tap to zoom</span></div>
+    <div class="artCap" id="dArtTitle"></div>
+    <div class="stat"><div>Streak<b id="dStreak">1</b></div><div>Dailies<b id="dCount">1</b></div></div>
+    <p id="dMsg" style="margin-top:calc(var(--u)*8);font-size:calc(var(--u)*13.5)">Come back tomorrow for a brand-new painting!</p>
+    <div class="winActions">
+      <button class="btn green big" id="btnDailyPlay"><span>DONE</span></button>
+      <div class="winSubRow"><button class="btn ghost" id="btnDailyReplay">Replay Today</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SETTINGS ================= -->
+<div class="overlay" id="setOv" role="dialog" aria-label="Settings">
+  <div class="card">
+    <button class="icbtn xbtn" id="setClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h2>Settings</h2>
+    <div class="set-list">
+      <div class="set-row">
+        <span class="set-lbl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.5v5h3.8l4.7 3.8V5.7L7.8 9.5z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Sound Effects</span></span>
+        <button class="tg" id="tgSound" role="switch" aria-checked="true" aria-label="Sound effects"></button>
+      </div>
+      <div class="set-row" id="setVibRow">
+        <span class="set-lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 8v8M21 8v8"/></svg><span>Vibration</span></span>
+        <button class="tg" id="tgVib" role="switch" aria-checked="true" aria-label="Vibration"></button>
+      </div>
+      <div class="set-row col">
+        <span class="set-lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Pointer</span></span>
+        <div class="seg" id="toolSeg" role="radiogroup" aria-label="Pointer style"></div>
+      </div>
+      <div class="set-row col">
+        <span class="set-lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><circle cx="15.5" cy="14.5" r="1.5"/></svg><span>Board</span></span>
+        <div class="seg" id="boardSeg" role="radiogroup" aria-label="Board theme"></div>
+      </div>
+    </div>
+    <div class="set-actions">
+      <div class="set-pair">
+        <button class="btn ghost" id="setGal">Gallery</button>
+        <button class="btn ghost" id="setShop">Shop</button>
+        <button class="btn ghost" id="setHelp">Rules</button>
+      </div>
+      <button class="btn ghost" id="setRestart">Restart Level</button>
+      <button class="btn ghost" id="setHome">Main Menu</button>
+      <button class="btn green" id="setResume">Resume</button>
+    </div>
+    <button class="linkbtn" id="btnSetReset">Reset progress</button>
+  </div>
+</div>
+
+<!-- ================= SHOP ================= -->
+<div class="overlay" id="shopOv" role="dialog" aria-label="Shop">
+  <div class="card">
+    <button class="icbtn xbtn" id="shopClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h2>Shop</h2>
+    <div class="coin-pill"><span class="coin-dot"></span><b id="shopCoins">0</b></div>
+    <div class="seg shop-tabs" id="shopTabs" role="tablist" aria-label="Shop categories">
+      <button type="button" class="on" data-tab="tools" role="tab" aria-selected="true">Pointers</button>
+      <button type="button" data-tab="boards" role="tab" aria-selected="false">Boards</button>
+    </div>
+    <p id="shopSub" style="margin-top:calc(var(--u)*8);font-size:calc(var(--u)*13)">Earn coins from levels &amp; Dailies to unlock custom pointers.</p>
+    <div id="shopGrid"></div>
+  </div>
+</div>
+
+<!-- ================= ZOOM ================= -->
+<div class="overlay" id="zoomOv" role="dialog" aria-label="Painting preview">
+  <canvas id="zcv"></canvas>
+  <div class="zcap" id="zcap"></div>
+  <button class="savebtn" id="btnSaveArt" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Save Image</button>
+  <div class="zsub">Tap outside to close</div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

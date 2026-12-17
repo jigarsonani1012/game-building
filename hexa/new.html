@@ -1481,6 +1481,15 @@
       border-color: var(--ui-border, rgba(162, 188, 246, 0.22));
       box-shadow: 0 5px 0 var(--ui-shadow, rgba(7, 10, 20, 0.72)), 0 12px 20px rgba(0, 0, 0, 0.36);
     }
+    #app.ui-dark .sub-chip,
+    #app.ui-custom .sub-chip {
+      background: linear-gradient(180deg, var(--ui-bg-top, #273250) 0%, var(--ui-bg-bot, #1c243b) 100%);
+      border: 1.5px solid var(--ui-border, rgba(162, 188, 246, 0.22));
+      box-shadow:
+        0 4px 0 var(--ui-shadow, rgba(7, 10, 20, 0.65)),
+        0 10px 22px rgba(0, 0, 0, 0.28),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.14);
+    }
     #app.ui-dark .modal-card,
     #app.ui-custom .modal-card {
       background: linear-gradient(180deg, var(--ui-bg-top, #232d48) 0%, var(--ui-bg-bot, #171e33) 100%);
@@ -2175,19 +2184,6 @@
         </div>
       </div>
     </div>
-
-    <!-- WebGL Unavailable / Context Lost Fallback -->
-    <div id="modal-gl-error" class="modal-backdrop hidden">
-      <div class="modal-card">
-        <span class="modal-badge red">Graphics Notice</span>
-        <h2 class="modal-title" style="font-size:24px">WebGL Interrupted</h2>
-        <p id="gl-error-msg" class="modal-subtitle">Please enable hardware acceleration or reload to restore the 3D puzzle board.</p>
-        <div class="modal-actions-col">
-          <button id="btn-gl-reload" type="button" class="hex-btn hex-btn-green btn-retry text-stroke-soft">Reload Game</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <script>
   (function () {
@@ -4100,12 +4096,18 @@
     // --- Minimal Self-Contained WebGL Renderer ---
     class StudioRenderer {
       constructor(canvas) {
-        const gl = canvas.getContext('webgl', {
+        const opts = {
           antialias: true,
           alpha: false,
           powerPreference: 'high-performance',
-          preserveDrawingBuffer: false
-        });
+          preserveDrawingBuffer: false,
+          failIfMajorPerformanceCaveat: false
+        };
+        const gl = canvas.getContext('webgl', opts)
+          || canvas.getContext('experimental-webgl', opts)
+          || canvas.getContext('webgl', { alpha: false, failIfMajorPerformanceCaveat: false })
+          || canvas.getContext('webgl2', { alpha: false, failIfMajorPerformanceCaveat: false })
+          || canvas.getContext('webgl');
         if (!gl) throw new Error('WebGL not supported');
         this.gl = gl;
         this.anisoExt = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('MOZ_EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
@@ -4898,19 +4900,13 @@
           btnResetSave: g('btn-reset-save'),
           resetConfirmRow: g('reset-confirm-row'),
           btnResetKeep: g('btn-reset-keep'),
-          btnResetWipe: g('btn-reset-wipe'),
-          modalGlErr: g('modal-gl-error'),
-          btnGlReload: g('btn-gl-reload')
+          btnResetWipe: g('btn-reset-wipe')
         };
       }
 
       persist() {
         try {
-          const s = this.save, st = s.settings;
-          const f = (st.sfx ? 1 : 0) | (st.music ? 2 : 0) | (st.colorblind ? 4 : 0) | (st.haptics ? 8 : 0) | (st.themeMode === 'custom' ? 16 : 0);
-          const out = { h: s.highestLevel, l: s.currentLevel, c: s.coins, b: [s.boosters.rocket, s.boosters.tripleRocket, s.boosters.shuffle], e: s.endlessBest, k: s.endlessBestCombo, f };
-          if (st.themeMode === 'custom') out.t = st.customThemeHex;
-          window.localStorage.setItem(SAVE_KEY, JSON.stringify(out));
+          window.localStorage.setItem(SAVE_KEY, JSON.stringify(this.save));
         } catch (e) {}
       }
 
@@ -5727,13 +5723,14 @@
         }, () => {
           const i = this.flyingStacks.indexOf(fs);
           if (i >= 0) this.flyingStacks.splice(i, 1);
-        }).then(() => {
           if (token !== this.runToken) return;
           cell.tiles = tiles.slice();
           this.cellAnim.get(targetKey).squashVel = -3.9;
           this.spawnWave(cell.x, 0.08, cell.z, WHITE3, 0.85, 1.56, 0.28, 0.68);
           this.audio.playDrop();
           this.vibe(12);
+        }).then(() => {
+          if (token !== this.runToken) return;
           this.resolveCascade(new Set([targetKey]), token);
         });
       }
@@ -6280,6 +6277,10 @@
         this.syncBoosterButton(this.el.boostRocket, this.el.badgeRocket, 'rocket', occ);
         this.syncBoosterButton(this.el.boostTriple, this.el.badgeTriple, 'tripleRocket', occ);
         this.syncBoosterButton(this.el.boostShuffle, this.el.badgeShuffle, 'shuffle', occ);
+
+        const canRestart = this.moves > 0 && (this.phase === 'playing' || this.phase === 'resolving');
+        this.el.btnRestart.disabled = !canRestart;
+        this.el.btnSetRestart.disabled = !canRestart;
       }
 
       updateTutorialOverlay(nowMs) {
@@ -6317,7 +6318,22 @@
         c.addEventListener('webglcontextlost', e => {
           e.preventDefault();
           this.contextLost = true;
-          this.el.modalGlErr.classList.remove('hidden');
+        });
+        c.addEventListener('webglcontextrestored', () => {
+          try {
+            this.glr = new StudioRenderer(this.canvas);
+            this.resize();
+            this.contextLost = false;
+          } catch (err) {
+            window.location.reload();
+          }
+        });
+        window.addEventListener('pagehide', e => {
+          if (e.persisted) return;
+          try {
+            const ext = this.glr && this.glr.gl && this.glr.gl.getExtension('WEBGL_lose_context');
+            if (ext) ext.loseContext();
+          } catch (_) {}
         });
         c.addEventListener('contextmenu', e => e.preventDefault());
 
@@ -6612,7 +6628,6 @@
           if (this.inTitle && this.el.titleLevelSub) this.el.titleLevelSub.textContent = 'LEVEL 1';
           this.loadLevel(1, 'levels');
         });
-        el.btnGlReload.addEventListener('click', () => window.location.reload());
       }
 
       resize() {
@@ -6621,7 +6636,7 @@
         const isMobile = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
         const dpr = isMobile
           ? Math.min(window.devicePixelRatio || 1, 2)
-          : Math.max(1.75, Math.min(window.devicePixelRatio || 1, 2.25));
+          : clamp(window.devicePixelRatio || 1, 1.25, 2);
         this.viewW = w;
         this.viewH = h;
         this.dpr = dpr;
@@ -7045,16 +7060,29 @@
       }
     }
 
-    try {
-      new HexellentGame();
-    } catch (err) {
-      const box = document.getElementById('modal-gl-error');
-      const msg = document.getElementById('gl-error-msg');
-      if (msg && err && err.message) msg.textContent = err.message + '. Try reloading in a WebGL-capable browser.';
-      if (box) box.classList.remove('hidden');
-      const btn = document.getElementById('btn-gl-reload');
-      if (btn) btn.addEventListener('click', () => window.location.reload());
+    function bootGame(attempt = 0) {
+      try {
+        new HexellentGame();
+        try { sessionStorage.removeItem('hexellent_gl_retry'); } catch (_) {}
+      } catch (err) {
+        const isGlErr = err && /webgl/i.test(String(err.message || ''));
+        if (isGlErr && attempt < 2) {
+          setTimeout(() => bootGame(attempt + 1), attempt === 0 ? 180 : 450);
+          return;
+        }
+        if (isGlErr) {
+          try {
+            if (!sessionStorage.getItem('hexellent_gl_retry')) {
+              sessionStorage.setItem('hexellent_gl_retry', '1');
+              window.location.reload();
+              return;
+            }
+          } catch (_) {}
+        }
+        console.error(err);
+      }
     }
+    bootGame();
   })();
   </script>
 </body>

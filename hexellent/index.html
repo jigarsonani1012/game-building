@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#dce7fc" />
+  <meta name="description" content="Hexellent — relaxing 3D hexagonal tile stacking and color-sorting cascade puzzle." />
+  <title>Hexellent</title>
+  <link rel="stylesheet" href="style.css?v=20261218" />
+</head>
+<body>
+  <div id="app" class="in-title">
+    <canvas id="gl-canvas" aria-label="Hexellent 3D puzzle board"></canvas>
+
+    <!-- Title Screen -->
+    <section id="screen-title" class="title-screen" aria-label="Main Menu">
+      <div class="title-hero">
+        <div class="title-logo-wrap" aria-label="Hexellent">
+          <svg class="title-emblem" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M32 58 L9 44.5 V33.5 L32 47 L55 33.5 V44.5 Z" fill="#1fa2ff"/>
+            <path d="M32 47 L9 33.5 V23.5 L32 37 L55 23.5 V33.5 Z" fill="#ffc41f"/>
+            <path d="M32 37 L9 23.5 L32 10 L55 23.5 Z" fill="#ff4f64"/>
+            <path d="M32 15.5 L18 23.6 L32 31.7 L46 23.6 Z" fill="#ff92a1" opacity="0.65"/>
+            <path d="M32 8 L57 22.5 V45.5 L32 60 L7 45.5 V22.5 Z" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round"/>
+          </svg>
+          <div class="title-wordmark"><span>HEX</span>ELLENT</div>
+        </div>
+        <div class="title-sub-row">
+          <div class="title-sub">3D HEXA STACK SORT</div>
+          <div class="title-coin-pill">
+            <svg viewBox="0 0 28 28" width="16" height="16" fill="none" aria-hidden="true">
+              <circle cx="14" cy="14" r="12" fill="#f59e0b" />
+              <circle cx="14" cy="13" r="10.6" fill="#ffd84d" />
+              <polygon points="14,8.2 18.2,10.6 18.2,15.4 14,17.8 9.8,15.4 9.8,10.6" fill="#fff8d1" />
+            </svg>
+            <span id="title-coins-val">120</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="title-actions">
+        <button id="btn-title-play" type="button" class="hex-btn hex-btn-green title-play-btn text-stroke-soft">
+          <span>PLAY</span>
+          <small id="title-level-sub">LEVEL 1</small>
+        </button>
+        <button id="btn-title-endless" type="button" class="hex-btn title-endless-btn">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z" />
+          </svg>
+          <span>ENDLESS ZEN</span>
+          <span id="title-endless-best" class="title-endless-best hidden">BEST 0</span>
+        </button>
+        <div class="title-icon-row">
+          <button id="btn-title-levels" type="button" class="hex-btn title-circle-btn" aria-label="Levels" title="Levels">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
+              <rect x="3.5" y="3.5" width="7.2" height="7.2" rx="2.1"/>
+              <rect x="13.3" y="3.5" width="7.2" height="7.2" rx="2.1"/>
+              <rect x="3.5" y="13.3" width="7.2" height="7.2" rx="2.1"/>
+              <rect x="13.3" y="13.3" width="7.2" height="7.2" rx="2.1"/>
+            </svg>
+          </button>
+          <button id="btn-title-help" type="button" class="hex-btn title-circle-btn" aria-label="How to Play" title="How to Play">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.5 9.5a2.6 2.6 0 0 1 5 1c0 1.6-2.5 2-2.5 3.5" />
+              <circle cx="12" cy="17.2" r="0.8" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+          <button id="btn-title-settings" type="button" class="hex-btn title-circle-btn" aria-label="Settings" title="Settings">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level 1 guided curved drag arc -->
+    <div id="tutorial-layer" class="layer-fx hidden">
+      <svg width="100%" height="100%">
+        <path id="tut-path" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="5" stroke-dasharray="9 10" stroke-linecap="round" />
+        <circle id="tut-dot" r="10" fill="rgba(52,211,153,0.88)" stroke="#ffffff" stroke-width="3" />
+      </svg>
+      <div id="tut-hand" class="tutorial-hand">
+        <svg viewBox="0 0 44 44" width="44" height="44" fill="none">
+          <path d="M17.5 18V8.5a2.8 2.8 0 0 1 5.6 0v7.8a2.5 2.5 0 0 1 4.6 1.2v.6a2.5 2.5 0 0 1 4.4 1.5v1.1a2.4 2.4 0 0 1 3.9 1.9v5.4c0 6.2-4.6 11-10.7 11h-2.9c-4.7 0-8.1-2.5-10.1-6.5l-3.7-7.1a2.7 2.7 0 0 1 4.7-2.6l4.2 4.8V18Z" fill="#ffffff" stroke="#2d3f66" stroke-width="2.4" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </div>
+
+    <div id="orbs-layer" class="layer-fx"></div>
+    <div id="callouts-layer" class="layer-fx"></div>
+
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <div class="hud-row">
+        <button id="btn-levels" type="button" class="hex-pill hex-btn hud-level-btn" aria-label="Choose level or mode">
+          <svg id="icon-mode-grid" viewBox="0 0 24 24" width="16" height="16" fill="#3b82f6">
+            <polygon points="12,2 17,5 17,10.5 12,13.5 7,10.5 7,5" />
+            <polygon points="6.5,11.5 11.5,14.5 11.5,20 6.5,23 1.5,20 1.5,14.5" opacity="0.78" />
+            <polygon points="17.5,11.5 22.5,14.5 22.5,20 17.5,23 12.5,20 12.5,14.5" opacity="0.78" />
+          </svg>
+          <svg id="icon-mode-zen" class="hidden" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#7c5cff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18.2 16a4 4 0 1 0 0-8c-2.8 0-4.9 4-6.2 4s-3.4-4-6.2-4a4 4 0 1 0 0 8c2.8 0 4.9-4 6.2-4s3.4 4 6.2 4z" />
+          </svg>
+          <span id="hud-level-text">LEVEL 1</span>
+        </button>
+
+        <div id="hud-progress-pill" class="hex-pill hud-progress-pill">
+          <svg viewBox="0 0 36 36" width="30" height="30" fill="none" style="flex-shrink:0">
+            <path d="M18 32L6.5 25.5V20L18 26.5L29.5 20V25.5L18 32Z" fill="#1fa2ff" />
+            <path d="M18 26.5L6.5 20V14.8L18 21.3L29.5 14.8V20L18 26.5Z" fill="#ffc727" />
+            <path d="M18 21.3L6.5 14.8L18 8.3L29.5 14.8L18 21.3Z" fill="#ff5c72" />
+            <path d="M18 11L11.5 14.7L18 18.4L24.5 14.7L18 11Z" fill="#ff92a1" fill-opacity="0.65" />
+            <path d="M18 4.6L30.8 11.9V24.1L18 31.4L5.2 24.1V11.9L18 4.6Z" stroke="white" stroke-width="2.1" stroke-linejoin="round" />
+          </svg>
+          <div id="hud-bar-wrap" class="hud-bar-track">
+            <div id="hud-bar-fill" class="hud-bar-fill"></div>
+            <div id="hud-bar-label" class="hud-bar-label">0 / 36</div>
+          </div>
+          <div id="hud-endless-wrap" class="hud-endless-readout hidden">
+            <div class="hud-endless-col">
+              <span class="hud-endless-tag">Score</span>
+              <span id="hud-score-val" class="hud-endless-val">0</span>
+            </div>
+            <div class="hud-endless-col right">
+              <span class="hud-endless-tag best">Best</span>
+              <span id="hud-best-val" class="hud-endless-val best">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div id="hud-coin-pill" class="hex-pill hud-coin-pill">
+            <svg viewBox="0 0 28 28" width="22" height="22" fill="none" style="flex-shrink:0">
+              <circle cx="14" cy="14" r="12" fill="#f59e0b" />
+              <circle cx="14" cy="13" r="10.6" fill="#ffd84d" />
+              <circle cx="14" cy="13" r="7.6" fill="#fbbf24" stroke="#fff2a6" stroke-width="1.8" />
+              <polygon points="14,8.2 18.2,10.6 18.2,15.4 14,17.8 9.8,15.4 9.8,10.6" fill="#fff8d1" />
+            </svg>
+            <span id="hud-coins-val">120</span>
+          </div>
+
+          <button id="btn-mute" type="button" class="hex-pill hex-btn hud-icon-btn desktop-only" aria-label="Toggle sound" title="Toggle Sound">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+              <g id="icon-sound-on">
+                <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                <path d="M18.8 5.4a9.2 9.2 0 0 1 0 13.2" />
+              </g>
+              <g id="icon-sound-off" class="hidden" stroke="#ef4444">
+                <line x1="22" y1="9" x2="16" y2="15" />
+                <line x1="16" y1="9" x2="22" y2="15" />
+              </g>
+            </svg>
+          </button>
+
+          <button id="btn-restart" type="button" class="hex-pill hex-btn hud-icon-btn desktop-only" aria-label="Restart level" title="Restart">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+
+          <button id="btn-settings" type="button" class="hex-pill hex-btn hud-icon-btn" aria-label="Open settings" title="Settings">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3.2" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51H21a2 2 0 0 1 0 4h-.09c-.66 0-1.26.39-1.51 1z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="aim-banner" class="aim-banner hidden">
+        <span id="aim-banner-text">Tap any stack to blast it clear</span>
+        <button id="btn-cancel-aim" type="button" class="aim-cancel-btn" aria-label="Cancel booster">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="white" stroke-width="2.9" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="select-chip" class="sub-chip hidden">Tap an empty hex slot to place</div>
+
+      <button id="btn-reset-view" type="button" class="hex-pill hex-btn reset-view-btn hidden">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#3b82f6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3 15.8 8.2" fill="#3b82f6" />
+        </svg>
+        Reset View
+      </button>
+
+      <div id="level-banner" class="sub-chip hidden">
+        <div id="level-banner-title" class="sub-chip-title"></div>
+        <div id="level-banner-note" class="sub-chip-note hidden"></div>
+      </div>
+    </header>
+
+    <!-- Bottom Booster Dock -->
+    <footer class="hud-bottom">
+      <div id="low-space-chip" class="low-space-chip hidden">1 empty space left</div>
+      <div id="orbit-tip" class="orbit-tip">Drag stacks onto empty hexes &bull; Drag backdrop to rotate 3D board</div>
+
+      <div class="booster-dock">
+        <button id="boost-rocket" type="button" class="booster-card" aria-label="Rocket booster" title="Rocket (1)">
+          <span class="booster-key">1</span>
+          <svg viewBox="0 0 48 48" width="42" height="42" fill="none">
+            <path d="M14.5 33.5C11 34.8 8.6 38.2 9.4 40.2C11.4 41 14.8 38.6 16.2 35.1L14.5 33.5Z" fill="#ff8f1f" />
+            <path d="M14.8 34.4C12.8 35.2 11.4 37.2 11.9 38.3C13 38.8 15 37.4 15.8 35.4L14.8 34.4Z" fill="#ffe866" />
+            <path d="M18.8 22.8L10.8 24.4L14.8 30.2L20.5 27.6L18.8 22.8Z" fill="#e6304c" stroke="#9f172d" stroke-width="1.6" stroke-linejoin="round" />
+            <path d="M25.6 29.6L24 37.6L18.2 33.6L20.8 27.9L25.6 29.6Z" fill="#e6304c" stroke="#9f172d" stroke-width="1.6" stroke-linejoin="round" />
+            <path d="M14.2 30.6L17.8 34.2L14.8 36.2L12.2 33.6L14.2 30.6Z" fill="#5b6b88" />
+            <path d="M38.8 9.2C32.4 9 25.4 12.6 20 18L14.2 29.8L18.6 34.2L30.4 28.4C35.8 23 39.4 16 39.2 9.6L38.8 9.2Z" fill="#fffaf3" stroke="#364669" stroke-width="2" stroke-linejoin="round" />
+            <path d="M38.9 9.4C35.2 9.3 31.3 10.6 27.8 12.7L35.7 20.6C37.8 17.1 39.1 13.2 39 9.5L38.9 9.4Z" fill="#ff4963" stroke="#364669" stroke-width="1.8" stroke-linejoin="round" />
+            <circle cx="27.2" cy="21.2" r="4.2" fill="#38c6ff" stroke="#f59e0b" stroke-width="2.3" />
+            <circle cx="25.9" cy="19.8" r="1.2" fill="white" />
+          </svg>
+          <span class="booster-label">Rocket</span>
+          <span id="badge-rocket" class="booster-badge free">2</span>
+        </button>
+
+        <button id="boost-triple" type="button" class="booster-card" aria-label="Triple Rocket booster" title="Triple Rocket (2)">
+          <span class="booster-key">2</span>
+          <svg viewBox="0 0 54 50" width="46" height="42" fill="none">
+            <g transform="translate(-8,5) rotate(-18 22 28) scale(0.68)">
+              <path d="M14 35L9 41L16 37Z" fill="#ff9f1c" />
+              <path d="M37 9C31 9 24.5 12.5 19.5 18L14 29.5L18.5 34L30 28.5C35.5 23.5 39 17 39 11L37 9Z" fill="#f6f1ff" stroke="#364669" stroke-width="2.4" />
+              <path d="M38 10C34.5 9.8 31 11 28 13L35 20C37 17 38.2 13.5 38 10Z" fill="#9261ff" />
+              <circle cx="26.5" cy="21.5" r="3.6" fill="#38c6ff" stroke="#ffd23f" stroke-width="2" />
+            </g>
+            <g transform="translate(15,7) rotate(18 26 28) scale(0.68)">
+              <path d="M14 35L9 41L16 37Z" fill="#ff6b35" />
+              <path d="M37 9C31 9 24.5 12.5 19.5 18L14 29.5L18.5 34L30 28.5C35.5 23.5 39 17 39 11L37 9Z" fill="#fff8ef" stroke="#364669" stroke-width="2.4" />
+              <path d="M38 10C34.5 9.8 31 11 28 13L35 20C37 17 38.2 13.5 38 10Z" fill="#ff822e" />
+              <circle cx="26.5" cy="21.5" r="3.6" fill="#38c6ff" stroke="#ffd23f" stroke-width="2" />
+            </g>
+            <g transform="translate(8,-1) rotate(-45 20 26) scale(0.84)">
+              <path d="M14.5 33.5C11 34.8 8.6 38.2 9.4 40.2C11.4 41 14.8 38.6 16.2 35.1Z" fill="#ff8f1f" />
+              <path d="M18.8 22.8L10.8 24.4L14.8 30.2L20.5 27.6Z" fill="#e6304c" stroke="#364669" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M25.6 29.6L24 37.6L18.2 33.6L20.8 27.9Z" fill="#e6304c" stroke="#364669" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M38.8 9.2C32.4 9 25.4 12.6 20 18L14.2 29.8L18.6 34.2L30.4 28.4C35.8 23 39.4 16 39.2 9.6L38.8 9.2Z" fill="#fffaf3" stroke="#364669" stroke-width="2.2" stroke-linejoin="round" />
+              <path d="M38.9 9.4C35.2 9.3 31.3 10.6 27.8 12.7L35.7 20.6C37.8 17.1 39.1 13.2 39 9.5L38.9 9.4Z" fill="#ff4963" stroke="#364669" stroke-width="2" stroke-linejoin="round" />
+              <circle cx="27.2" cy="21.2" r="4" fill="#38c6ff" stroke="#f59e0b" stroke-width="2.2" />
+              <circle cx="25.9" cy="19.8" r="1.15" fill="white" />
+            </g>
+          </svg>
+          <span class="booster-label">Triple</span>
+          <span id="badge-triple" class="booster-badge free">1</span>
+        </button>
+
+        <button id="boost-shuffle" type="button" class="booster-card" aria-label="Shuffle booster" title="Shuffle (3)">
+          <span class="booster-key">3</span>
+          <svg viewBox="0 0 48 48" width="42" height="42" fill="none">
+            <path d="M11 18C14 11.4 21.8 8.3 28.8 10.8C32.5 12.1 35.4 14.8 37 18.2" stroke="#25b8ff" stroke-width="5.4" stroke-linecap="round" />
+            <path d="M37.8 10.6L38.4 19.6L29.6 18.2" fill="#25b8ff" stroke="#25b8ff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M37 30C34 36.6 26.2 39.7 19.2 37.2C15.5 35.9 12.6 33.2 11 29.8" stroke="#8d5bff" stroke-width="5.4" stroke-linecap="round" />
+            <path d="M10.2 37.4L9.6 28.4L18.4 29.8" fill="#8d5bff" stroke="#8d5bff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            <polygon points="24,18.2 29,21.1 29,26.9 24,29.8 19,26.9 19,21.1" fill="#ffc727" stroke="white" stroke-width="1.6" />
+          </svg>
+          <span class="booster-label">Shuffle</span>
+          <span id="badge-shuffle" class="booster-badge free">2</span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Level Complete Modal -->
+    <div id="modal-win" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="win-heading">
+      <div class="modal-card">
+        <span id="win-badge" class="modal-badge green">Level 1 Clear</span>
+        <h2 id="win-heading" class="modal-title">Hexellent!</h2>
+        <p id="win-subtitle" class="modal-subtitle">First Cascade</p>
+        <div id="win-stars" class="stars-row"></div>
+        <div class="stats-grid">
+          <div class="stat-box blue">
+            <span class="stat-k">Tiles</span>
+            <span id="win-tiles" class="stat-v">36</span>
+          </div>
+          <div class="stat-box violet">
+            <span class="stat-k">Max Combo</span>
+            <span id="win-combo" class="stat-v">&times;2</span>
+          </div>
+          <div class="stat-box gold">
+            <span class="stat-k">Reward</span>
+            <span id="win-coins" class="stat-v">+30</span>
+          </div>
+        </div>
+        <div id="win-bonus" class="bonus-pill hidden"></div>
+        <div class="modal-actions-row">
+          <button id="btn-win-replay" type="button" class="hex-pill hex-btn btn-square-lg" aria-label="Replay level">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+          <button id="btn-win-next" type="button" class="hex-btn hex-btn-green btn-primary-lg text-stroke-soft">Next Level</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Board Full / Game Over Modal -->
+    <div id="modal-lose" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lose-heading">
+      <div class="modal-card">
+        <span class="modal-badge red">Board Full</span>
+        <h2 id="lose-heading" class="modal-title">Out of Space!</h2>
+        <p id="lose-subtitle" class="modal-subtitle">0 / 36 tiles cleared</p>
+        <div id="lose-recap-track" class="recap-track">
+          <div id="lose-recap-fill" class="recap-fill" style="width:0%"></div>
+        </div>
+        <div class="modal-actions-col">
+          <button id="btn-rescue" type="button" class="hex-btn hex-btn-amber btn-rescue">
+            <span class="btn-rescue-left">
+              <svg viewBox="0 0 54 50" width="32" height="30" fill="none">
+                <g transform="translate(-8,5) rotate(-18 22 28) scale(0.68)">
+                  <path d="M14 35L9 41L16 37Z" fill="#ff9f1c" />
+                  <path d="M37 9C31 9 24.5 12.5 19.5 18L14 29.5L18.5 34L30 28.5C35.5 23.5 39 17 39 11L37 9Z" fill="#f6f1ff" stroke="#364669" stroke-width="2.4" />
+                  <path d="M38 10C34.5 9.8 31 11 28 13L35 20C37 17 38.2 13.5 38 10Z" fill="#9261ff" />
+                </g>
+                <g transform="translate(8,-1) rotate(-45 20 26) scale(0.84)">
+                  <path d="M14.5 33.5C11 34.8 8.6 38.2 9.4 40.2C11.4 41 14.8 38.6 16.2 35.1Z" fill="#ff8f1f" />
+                  <path d="M38.8 9.2C32.4 9 25.4 12.6 20 18L14.2 29.8L18.6 34.2L30.4 28.4C35.8 23 39.4 16 39.2 9.6L38.8 9.2Z" fill="#fffaf3" stroke="#364669" stroke-width="2.2" />
+                  <path d="M38.9 9.4C35.2 9.3 31.3 10.6 27.8 12.7L35.7 20.6C37.8 17.1 39.1 13.2 39 9.5L38.9 9.4Z" fill="#ff4963" stroke="#364669" stroke-width="2" />
+                  <circle cx="27.2" cy="21.2" r="4" fill="#38c6ff" stroke="#f59e0b" stroke-width="2.2" />
+                </g>
+              </svg>
+              Clear 3 Stacks
+            </span>
+            <span class="btn-rescue-cost">
+              <svg viewBox="0 0 28 28" width="16" height="16" fill="none">
+                <circle cx="14" cy="14" r="12" fill="#f59e0b" />
+                <circle cx="14" cy="13" r="10.6" fill="#ffd84d" />
+                <polygon points="14,8.2 18.2,10.6 18.2,15.4 14,17.8 9.8,15.4 9.8,10.6" fill="#fff8d1" />
+              </svg>
+              80
+            </span>
+          </button>
+          <button id="btn-lose-retry" type="button" class="hex-btn hex-btn-coral btn-retry text-stroke-soft">Try Again</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Select & Endless Zen Modal -->
+    <div id="modal-levels" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Select level or mode">
+      <div class="modal-card wide" id="modal-levels-panel">
+        <div class="modal-head">
+          <div class="brand-lockup">
+            <svg viewBox="0 0 36 36" width="34" height="34" fill="none">
+              <path d="M18 32L6.5 25.5V20L18 26.5L29.5 20V25.5L18 32Z" fill="#1fa2ff" />
+              <path d="M18 26.5L6.5 20V14.8L18 21.3L29.5 14.8V20L18 26.5Z" fill="#ffc727" />
+              <path d="M18 21.3L6.5 14.8L18 8.3L29.5 14.8L18 21.3Z" fill="#ff5c72" />
+              <path d="M18 4.6L30.8 11.9V24.1L18 31.4L5.2 24.1V11.9L18 4.6Z" stroke="white" stroke-width="2.1" stroke-linejoin="round" />
+            </svg>
+            <div>
+              <h2 class="brand-title">Hexellent</h2>
+              <p class="brand-sub">Select a board</p>
+            </div>
+          </div>
+          <button id="btn-close-levels" type="button" class="hex-pill hex-btn btn-close" aria-label="Close levels menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+              <line x1="6" y1="6" x2="18" y2="18" />
+              <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <button id="btn-start-endless" type="button" class="hex-btn endless-banner">
+          <div class="endless-left">
+            <div class="endless-icon-wrap">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18.2 16a4 4 0 1 0 0-8c-2.8 0-4.9 4-6.2 4s-3.4-4-6.2-4a4 4 0 1 0 0 8c2.8 0 4.9-4 6.2-4s3.4 4 6.2 4z" />
+              </svg>
+            </div>
+            <div>
+              <div class="endless-name">Endless Zen</div>
+              <div class="endless-desc">No goal limit &bull; Rising colors</div>
+            </div>
+          </div>
+          <div class="endless-best-box">
+            <div class="endless-best-k">Best</div>
+            <div id="menu-endless-best" class="endless-best-v">0</div>
+          </div>
+        </button>
+
+        <div id="levels-grid" class="levels-grid"></div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Settings">
+      <div class="modal-card settings-card" id="modal-settings-panel">
+        <div class="modal-head tight">
+          <h2 class="brand-title">Settings</h2>
+          <button id="btn-close-settings" type="button" class="hex-pill hex-btn btn-close" aria-label="Close settings">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+              <line x1="6" y1="6" x2="18" y2="18" />
+              <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <button id="tog-sfx" type="button" class="toggle-row" role="switch" aria-checked="true">
+          <div><div class="toggle-label">Sound Effects</div></div>
+          <div id="sw-sfx" class="switch-track on"><div class="switch-knob"></div></div>
+        </button>
+
+        <button id="tog-music" type="button" class="toggle-row" role="switch" aria-checked="true">
+          <div><div class="toggle-label">Calm Chimes</div></div>
+          <div id="sw-music" class="switch-track on"><div class="switch-knob"></div></div>
+        </button>
+
+        <button id="tog-cb" type="button" class="toggle-row" role="switch" aria-checked="false">
+          <div>
+            <div class="toggle-label">Color Symbols</div>
+            <div class="toggle-hint">Shapes printed on top chips</div>
+          </div>
+          <div id="sw-cb" class="switch-track"><div class="switch-knob"></div></div>
+        </button>
+
+        <button id="tog-haptics" type="button" class="toggle-row" role="switch" aria-checked="true">
+          <div><div class="toggle-label">Vibration</div></div>
+          <div id="sw-haptics" class="switch-track on"><div class="switch-knob"></div></div>
+        </button>
+
+        <div class="toggle-row" style="cursor:default">
+          <div>
+            <div class="toggle-label">Studio Color</div>
+            <div class="toggle-hint" id="theme-active-name">Auto by Level</div>
+          </div>
+          <div class="theme-mini-controls">
+            <button id="btn-theme-auto" type="button" class="theme-auto-pill active">Auto</button>
+            <label id="lbl-theme-rgb" class="theme-rgb-btn" title="Pick custom studio color">
+              <input id="inp-theme-rgb" type="color" value="#76b6dc" aria-label="Pick studio color" />
+              <span id="theme-rgb-dot" class="theme-rgb-dot"></span>
+              <span>RGB</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-util-grid">
+          <button id="btn-set-restart" type="button" class="hex-pill hex-btn settings-util-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            Restart
+          </button>
+          <button id="btn-set-camera" type="button" class="hex-pill hex-btn settings-util-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#3b82f6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3 15.8 8.2" fill="#3b82f6" />
+            </svg>
+            Reset View
+          </button>
+          <button id="btn-set-help" type="button" class="hex-pill hex-btn settings-util-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#7c5cff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.5 9.5a2.5 2.5 0 0 1 5 1c0 1.5-2.5 2-2.5 3.4" />
+              <circle cx="12" cy="17" r="0.8" fill="#7c5cff" stroke="none" />
+            </svg>
+            Rules
+          </button>
+          <button id="btn-set-home" type="button" class="hex-pill hex-btn settings-util-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" />
+            </svg>
+            Main Menu
+          </button>
+        </div>
+
+        <button id="btn-reset-save" type="button" class="reset-link">Reset Saved Progress</button>
+        <div id="reset-confirm-row" class="reset-confirm-row hidden">
+          <button id="btn-reset-keep" type="button" class="reset-pill keep">Keep Save</button>
+          <button id="btn-reset-wipe" type="button" class="reset-pill wipe">Confirm Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- How to Play Modal -->
+    <div id="modal-help" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="How to Play">
+      <div class="modal-card" style="max-width:386px;padding:22px 18px 20px">
+        <div class="modal-head tight" style="width:100%;margin-bottom:4px">
+          <h2 class="brand-title">How to Play</h2>
+          <button id="btn-close-help" type="button" class="hex-pill hex-btn btn-close" aria-label="Close rules">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+              <line x1="6" y1="6" x2="18" y2="18" />
+              <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="help-cards">
+          <div class="help-card">
+            <div class="help-vis" aria-hidden="true">
+              <svg viewBox="0 0 64 50" width="54" height="42">
+                <polygon points="18,10 29,16 29,29 18,35 7,29 7,16" fill="#26a5ff" stroke="#fff" stroke-width="1.5"/>
+                <polygon points="46,15 57,21 57,34 46,40 35,34 35,21" fill="#26a5ff" stroke="#fff" stroke-width="1.5"/>
+                <path d="M27 22 Q32 14 37 22" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
+                <polygon points="35,24 40,22 37,17" fill="#3b82f6"/>
+              </svg>
+            </div>
+            <div>
+              <div class="help-t">1. Place &amp; Match</div>
+              <div class="help-d">Drag (or tap) tray stacks onto empty hexes beside matching top colors.</div>
+            </div>
+          </div>
+          <div class="help-card">
+            <div class="help-vis" aria-hidden="true">
+              <svg viewBox="0 0 64 50" width="54" height="42">
+                <polygon points="32,7 45,14 45,28 32,35 19,28 19,14" fill="#ffc41f" stroke="#fff" stroke-width="1.8"/>
+                <text x="32" y="25" text-anchor="middle" fill="#fff" font-size="13" font-weight="900" stroke="#c88912" stroke-width="2" paint-order="stroke">10+</text>
+              </svg>
+            </div>
+            <div>
+              <div class="help-t">2. Stack 10+ to Clear</div>
+              <div class="help-d">Matching stacks merge automatically. Reach <b>10+</b> of a color to burst &amp; chain combos!</div>
+            </div>
+          </div>
+          <div class="help-card">
+            <div class="help-vis" aria-hidden="true">
+              <svg viewBox="0 0 64 50" width="54" height="42">
+                <path d="M32 8 C38 15 39 24 36 33 L28 33 C25 24 26 15 32 8Z" fill="#ff5c72" stroke="#b72238" stroke-width="1.5"/>
+                <circle cx="32" cy="20" r="3.2" fill="#e0f2fe"/>
+                <path d="M28 33 L36 33 L32 42Z" fill="#ffc41f"/>
+              </svg>
+            </div>
+            <div>
+              <div class="help-t">3. Use Boosters</div>
+              <div class="help-d">Use <b>Rocket</b>, <b>Triple</b>, or <b>Shuffle</b> at the bottom when space gets tight.</div>
+            </div>
+          </div>
+          <div class="help-card">
+            <div class="help-vis" aria-hidden="true">
+              <svg viewBox="0 0 64 50" width="54" height="42">
+                <polygon points="22,12 33,18 33,31 22,37 11,31 11,18" fill="#bfe8ff" stroke="#60a5fa" stroke-width="1.6"/>
+                <polygon points="44,14 55,20 55,33 44,39 33,33 33,20" fill="#fde68a" stroke="#d97706" stroke-width="1.6"/>
+                <path d="M22 18V31M16 21L28 28M28 21L16 28" stroke="#0284c7" stroke-width="1.5" stroke-linecap="round"/>
+                <rect x="40" y="24" width="8" height="7" rx="1.5" fill="#d97706"/>
+              </svg>
+            </div>
+            <div>
+              <div class="help-t">4. Ice, Locks &amp; 3D View</div>
+              <div class="help-d">Clear beside ice to melt it, hit targets to unlock gold slots, and drag backdrop or press <b>Q / E</b> to rotate.</div>
+            </div>
+          </div>
+        </div>
+        <button id="btn-help-ok" type="button" class="hex-btn hex-btn-green text-stroke-soft" style="width:100%;height:50px;min-height:50px;flex:none;border-radius:999px;font-size:17px;font-weight:900;letter-spacing:0.03em">Got it!</button>
+      </div>
+    </div>
+
+    <!-- Leave / Restart Confirmation Modal -->
+    <div id="modal-confirm" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-heading" style="z-index:60">
+      <div class="modal-card" style="max-width:376px">
+        <span class="modal-badge amber" id="confirm-badge">Confirm</span>
+        <h2 id="confirm-heading" class="modal-title" style="font-size:24px;margin-top:10px">Leave Level?</h2>
+        <p id="confirm-subtitle" class="modal-subtitle" style="margin-top:8px;line-height:1.45">Your current moves on this board will be lost.</p>
+        <div class="modal-actions-row" style="gap:12px">
+          <button id="btn-confirm-cancel" type="button" class="hex-btn hex-btn-green btn-primary-lg text-stroke-soft" style="height:50px;border-radius:16px;padding:0 16px;font-size:15px;white-space:nowrap">Keep Playing</button>
+          <button id="btn-confirm-ok" type="button" class="hex-btn hex-btn-coral btn-primary-lg text-stroke-soft" style="height:50px;border-radius:16px;padding:0 16px;font-size:15px;white-space:nowrap">Leave</button>
+        </div>
+      </div>
+    </div>
+
+  <script src="script.js?v=20261218"></script>
+</body>
+</html>

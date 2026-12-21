@@ -250,6 +250,7 @@
       z-index: 0;
       pointer-events: none;
       opacity: 0.46;
+      transform: translateZ(0);
     }
     .bg-pipe-track {
       fill: none;
@@ -296,15 +297,18 @@
       width: 100%;
       height: 100%;
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
       transform: translateY(10px);
-      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.24s;
       padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     }
     .screen.active {
       opacity: 1;
+      visibility: visible;
       pointer-events: auto;
       transform: translateY(0);
+      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
     }
 
     .container {
@@ -411,7 +415,7 @@
       -webkit-overflow-scrolling: touch;
       scrollbar-width: thin;
       scrollbar-color: var(--border) transparent;
-      padding-bottom: 12px;
+      padding: 6px 6px 14px;
     }
     .scroll-y::-webkit-scrollbar { width: 6px; }
     .scroll-y::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
@@ -683,6 +687,14 @@
     .level-tile.current {
       box-shadow: 0 0 0 2px var(--bg-c), 0 0 0 4px var(--accent);
     }
+    .level-tile.locked {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none !important;
+    }
+    .level-tile.locked:hover { background: var(--surface); border-color: var(--border); }
+    .lvl-lock { opacity: 0.72; display: inline-flex; }
     .lvl-num { font-size: clamp(15px, 4.2vw, 19px); font-weight: 900; line-height: 1; }
     .lvl-stars { display: flex; gap: 2px; height: 11px; align-items: center; }
 
@@ -777,9 +789,34 @@
     .hud-val .sub { font-size: 11px; font-weight: 700; color: var(--text-dim); margin-left: 1px; }
     .hud-val.ok { color: var(--accent); }
     .hud-val.warn { color: var(--amber); animation: pulseSoft 1.2s ease-in-out infinite; }
+    .hud-flow-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex: 1;
+      padding: 0 8px;
+      min-width: 0;
+    }
+    .hud-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      opacity: 0.34;
+      border: 1.5px solid currentColor;
+      transition: transform 0.2s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.18s, box-shadow 0.2s;
+    }
+    .hud-dot.done {
+      opacity: 1;
+      transform: scale(1.16);
+      background: currentColor;
+    }
 
     .board-stage {
       position: relative;
+      z-index: 1;
+      isolation: isolate;
+      overflow: visible;
       flex: 1;
       min-height: 0;
       width: 100%;
@@ -790,11 +827,19 @@
       touch-action: none;
     }
     #board-canvas {
-      width: 100%;
-      height: 100%;
+      position: absolute;
+      left: -48px;
+      top: -48px;
+      width: calc(100% + 96px);
+      height: calc(100% + 96px);
       display: block;
       cursor: pointer;
       touch-action: none;
+      transform: translateZ(0);
+    }
+    .play-top, .hud-strip, .toolbar {
+      position: relative;
+      z-index: 4;
     }
 
     .pill-banner {
@@ -873,13 +918,12 @@
     }
     .tool-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); transform: translateY(-2px); }
     .tool-btn:active { transform: translateY(2px) scale(0.97); box-shadow: 0 1px 0 var(--lip); }
-    .tool-btn.hint {
-      background: var(--amber-bg);
-      border-color: var(--amber-border);
-      box-shadow: 0 4px 0 var(--amber-lip), inset 0 1.5px 0 rgba(255, 255, 255, 0.16);
-      color: var(--amber);
+    .tool-btn.auto.on {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--accent);
+      box-shadow: 0 4px 0 var(--accent-lip), 0 0 16px var(--accent-glow), inset 0 1.5px 0 rgba(255, 255, 255, 0.22);
+      color: var(--accent-hover);
     }
-    .tool-btn.hint:hover { filter: brightness(1.1); }
     .tool-text { display: inline; }
 
     /* Compact landscape adjustments (phones sideways) */
@@ -1118,6 +1162,13 @@
     .danger-btn.confirm { background: #dc2626; color: #fff; border-color: #ef4444; }
 
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes boardEnter {
+      0% { opacity: 0.22; transform: scale(0.975); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .board-stage.board-enter {
+      animation: boardEnter 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
     @keyframes popIn {
       0% { opacity: 0; transform: translateY(14px); }
       100% { opacity: 1; transform: translateY(0); }
@@ -1304,6 +1355,7 @@
       <div class="hud-strip tabular">
         <div class="hud-bar-row">
           <span id="hud-flows" class="hud-val">0/4 FLOWS</span>
+          <div id="hud-flow-dots" class="hud-flow-dots" aria-hidden="true"></div>
           <span id="hud-cov" class="hud-val">0%</span>
         </div>
         <div class="hud-cov-track" aria-hidden="true">
@@ -1318,7 +1370,7 @@
 
       <footer class="toolbar">
         <button id="btn-reset" class="tool-btn" title="Reset (R)"></button>
-        <button id="btn-hint" class="tool-btn hint" title="Hint (H)"></button>
+        <button id="btn-auto" class="tool-btn auto" title="Auto Clear (T)"></button>
       </footer>
     </div>
   </section>
@@ -1805,7 +1857,6 @@
   const DEFAULT_SAVE = () => ({
     packCleared: { "5x5": 0, "6x6": 0, "7x7": 0, "8x8": 0, "9x9": 0, "10x10": 0 },
     stars: 0,
-    hints: 5,
     soundEnabled: true,
     musicEnabled: false,
     colorLabels: false,
@@ -1813,7 +1864,6 @@
     theme: "auto",
     lastPackIdx: 0,
     lastLevelIdx: 0,
-    totalClearsForHint: 0,
   });
 
   function loadSave() {
@@ -1843,7 +1893,6 @@
       return {
         packCleared,
         stars,
-        hints: typeof p.hints === "number" ? Math.max(0, Math.min(99, p.hints)) : 5,
         soundEnabled: typeof p.soundEnabled === "boolean" ? p.soundEnabled : true,
         musicEnabled: typeof p.musicEnabled === "boolean" ? p.musicEnabled : false,
         colorLabels: typeof p.colorLabels === "boolean" ? p.colorLabels : false,
@@ -1852,7 +1901,6 @@
         customHex: typeof p.customHex === "string" && /^#[0-9a-fA-F]{6}$/.test(p.customHex) ? p.customHex : "#243352",
         lastPackIdx: typeof p.lastPackIdx === "number" ? Math.max(0, Math.min(PACKS.length - 1, p.lastPackIdx)) : 0,
         lastLevelIdx: typeof p.lastLevelIdx === "number" ? Math.max(0, p.lastLevelIdx) : 0,
-        totalClearsForHint: typeof p.totalClearsForHint === "number" ? p.totalClearsForHint : 0,
       };
     } catch { return def; }
   }
@@ -1990,7 +2038,7 @@
         const y = board.oy + (Math.floor(u / board.n) + 0.5) * board.cellPx;
         spawnParticles(x, y, col.main, 9, 175, 220);
         spawnParticles(x, y, col.light, 4, 125, 140);
-        spawnRipple(x, y, col.rgb, board.cellPx * 1.35, 0.65);
+        spawnRipple(x, y, col.rgb, board.cellPx * 0.6, 0.36);
       });
     }
     for (let i = 0; i < 28; i++) {
@@ -2025,16 +2073,17 @@
   }
 
   function resizeBoard() {
+    const bleed = 48;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = boardStage.clientWidth || 300;
     const h = boardStage.clientHeight || 300;
-    boardCanvas.width = Math.max(1, Math.floor(w * dpr));
-    boardCanvas.height = Math.max(1, Math.floor(h * dpr));
-    const pad = 24;
+    boardCanvas.width = Math.max(1, Math.floor((w + bleed * 2) * dpr));
+    boardCanvas.height = Math.max(1, Math.floor((h + bleed * 2) * dpr));
+    const pad = w < 420 ? 12 : 24;
     const bp = Math.max(160, Math.floor(Math.min(w - pad * 2, h - pad * 2)));
     board.boardPx = bp;
-    board.ox = Math.floor((w - bp) / 2);
-    board.oy = Math.floor((h - bp) / 2) - 2;
+    board.ox = Math.floor((w - bp) / 2) + bleed;
+    board.oy = Math.floor((h - bp) / 2) - 2 + bleed;
     board.cellPx = bp / board.n;
   }
 
@@ -2073,12 +2122,13 @@
     board.flowPop = new Float64Array(board.k);
     board.pickPop = new Float64Array(board.k);
     board.hintAnim = null;
-    board.hintColor = -1;
-    board.hintEnd = 0;
     board.won = false;
     board.winTime = 0;
     resizeBoard();
     syncHud(false);
+    boardStage.classList.remove("board-enter");
+    void boardStage.offsetWidth;
+    boardStage.classList.add("board-enter");
   }
 
   function syncHud(checkWin) {
@@ -2086,13 +2136,14 @@
     const occ = new Uint8Array(total);
     let connected = 0;
     let hasAny = false;
+    let dotsMask = 0;
     for (let c = 0; c < board.k; c++) {
       const p = board.display[c];
       if (p.length >= 2) {
         hasAny = true;
         for (let i = 0; i < p.length; i++) occ[p[i]] = 1;
       }
-      if (isComplete(c, p)) connected++;
+      if (isComplete(c, p)) { connected++; dotsMask |= (1 << c); }
     }
     let occCnt = 0;
     for (let i = 0; i < total; i++) occCnt += occ[i];
@@ -2103,6 +2154,19 @@
     elFlows.textContent = `${connected}/${board.k} FLOWS`;
     elFlows.className = "hud-val" + (connected === board.k ? " ok" : "");
 
+    const elDots = $("hud-flow-dots");
+    const dotsKey = `${board.k}:${dotsMask}`;
+    if (elDots && elDots.dataset.k !== dotsKey) {
+      elDots.dataset.k = dotsKey;
+      let dotsHtml = "";
+      for (let c = 0; c < board.k; c++) {
+        const col = colorOf(c);
+        const done = (dotsMask & (1 << c)) !== 0;
+        dotsHtml += `<span class="hud-dot${done ? " done" : ""}" style="color:${col.main};${done ? `box-shadow:0 0 8px rgba(${col.rgb},0.65)` : ""}"></span>`;
+      }
+      elDots.innerHTML = dotsHtml;
+    }
+
     const elCov = $("hud-cov");
     elCov.textContent = `${pct}%`;
     elCov.className = "hud-val" + (pct === 100 ? " ok" : notFull ? " warn" : "");
@@ -2110,7 +2174,7 @@
     if (elCovFill) elCovFill.style.width = `${pct}%`;
 
     $("btn-reset").disabled = !hasAny && board.moves === 0 && !board.won;
-    $("btn-hint").disabled = board.won || save.hints <= 0;
+    $("btn-auto").disabled = board.won;
 
     // Contextual pill banner
     const banner = $("pill-banner");
@@ -2200,7 +2264,7 @@
       const col = colorOf(board.activeColor);
       spawnParticles(cx, cy, col.main, 12, 125, 110);
       spawnParticles(cx, cy, col.light, 5, 85, 80);
-      spawnRipple(cx, cy, col.rgb, board.cellPx * 0.95, 0.4);
+      spawnRipple(cx, cy, col.rgb, board.cellPx * 0.72, 0.34);
       recomputeDisplay();
       let done = 0;
       for (let c = 0; c < board.k; c++) if (isComplete(c, board.display[c])) done++;
@@ -2290,6 +2354,9 @@
     recomputeDisplay();
     syncHud(false);
   });
+
+  boardCanvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  titleCanvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
   boardCanvas.addEventListener("pointermove", (e) => {
     if (!board.dragging || e.pointerId !== board.pointerId) return;
@@ -2417,7 +2484,29 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    // Advance hint animation
+    // Advance hint / auto-clear animation
+    if (autoClear && !board.won && !board.hintAnim && !board.dragging && !settingsOpen && !confirmOpen && !victoryOpen) {
+      let target = -1;
+      for (let c = 0; c < board.k; c++) {
+        if (!isComplete(c, board.committed[c])) { target = c; break; }
+      }
+      if (target === -1) {
+        for (let c = 0; c < board.k; c++) {
+          if (!sameSol(board.committed[c], board.level.solution[c])) { target = c; break; }
+        }
+      }
+      if (target !== -1) {
+        const sol = board.level.solution[target].slice();
+        const set = new Set(sol);
+        for (let c = 0; c < board.k; c++) {
+          if (c !== target && board.committed[c].some((u) => set.has(u))) board.committed[c] = [];
+        }
+        board.committed[target] = [];
+        board.display = clonePaths(board.committed);
+        board.hintAnim = { color: target, path: sol, start: now, dur: Math.min(340, Math.max(170, sol.length * 26)), auto: true };
+        audio.hint();
+      }
+    }
     if (board.hintAnim) {
       const ha = board.hintAnim;
       const t = (now - ha.start) / ha.dur;
@@ -2431,7 +2520,7 @@
         const ex = board.ox + (endU % board.n + 0.5) * board.cellPx;
         const ey = board.oy + (Math.floor(endU / board.n) + 0.5) * board.cellPx;
         spawnParticles(ex, ey, col.light, 12, 120, 140);
-        spawnRipple(ex, ey, col.rgb, board.cellPx * 1.1, 0.48);
+        spawnRipple(ex, ey, col.rgb, board.cellPx * 0.72, 0.34);
         board.hintAnim = null;
         syncHud(true);
       } else {
@@ -2453,47 +2542,54 @@
     const cx = (u) => ox + (u % n + 0.5) * cellPx;
     const cy = (u) => oy + (Math.floor(u / n) + 0.5) * cellPx;
 
-    // 1. Clean raised bevel frame
-    ctx.save();
-    ctx.shadowColor = th.shadow;
-    ctx.shadowBlur = 22;
-    ctx.shadowOffsetY = 6;
-    roundRectPath(ctx, ox - 9, oy - 9, boardPx + 18, boardPx + 18, 20);
-    ctx.fillStyle = th.frame;
-    ctx.fill();
-    ctx.restore();
+    // 1 & 2. Cached raised frame + tray + checker (avoids per-frame shadowBlur & 100 fillRects)
+    const cachePad = 36;
+    const cacheKey = `${boardPx}|${n}|${dpr}|${activeThemeKey()}|${save.customHex || ""}`;
+    if (!renderPlayBoard._bg || renderPlayBoard._key !== cacheKey) {
+      const off = renderPlayBoard._bg || document.createElement("canvas");
+      const side = boardPx + cachePad * 2;
+      off.width = Math.max(1, Math.floor(side * dpr));
+      off.height = Math.max(1, Math.floor(side * dpr));
+      const octx = off.getContext("2d");
+      octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      octx.clearRect(0, 0, side, side);
 
-    roundRectPath(ctx, ox - 9, oy - 9, boardPx + 18, boardPx + 18, 20);
-    const nearWin = board.k >= 3 && !board.won && board.display.filter((p, c) => isComplete(c, p)).length === board.k - 1;
-    ctx.lineWidth = nearWin ? 2.2 : 1.5;
-    ctx.strokeStyle = nearWin
-      ? `rgba(74,222,128,${0.38 + 0.28 * Math.sin(now * 0.008)})`
-      : th.frameBd;
-    ctx.stroke();
+      octx.save();
+      octx.shadowColor = th.shadow;
+      octx.shadowBlur = 22;
+      octx.shadowOffsetY = 6;
+      roundRectPath(octx, cachePad - 9, cachePad - 9, boardPx + 18, boardPx + 18, 20);
+      octx.fillStyle = th.frame;
+      octx.fill();
+      octx.restore();
 
-    // 2. Recessed tray
+      roundRectPath(octx, cachePad - 9, cachePad - 9, boardPx + 18, boardPx + 18, 20);
+      octx.lineWidth = 1.5;
+      octx.strokeStyle = th.frameBd;
+      octx.stroke();
+
+      octx.save();
+      roundRectPath(octx, cachePad, cachePad, boardPx, boardPx, 12);
+      octx.fillStyle = th.tray;
+      octx.fill();
+      octx.clip();
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          octx.fillStyle = (r + c) % 2 === 0 ? th.checker : (th.light ? "rgba(15,23,42,0.014)" : "rgba(255,255,255,0.012)");
+          octx.fillRect(cachePad + c * cellPx, cachePad + r * cellPx, cellPx + 0.5, cellPx + 0.5);
+        }
+      }
+      octx.restore();
+
+      renderPlayBoard._bg = off;
+      renderPlayBoard._key = cacheKey;
+    }
+    const cacheSide = boardPx + cachePad * 2;
+    ctx.drawImage(renderPlayBoard._bg, ox - cachePad, oy - cachePad, cacheSide, cacheSide);
+
     ctx.save();
     roundRectPath(ctx, ox, oy, boardPx, boardPx, 12);
-    ctx.fillStyle = th.tray;
-    ctx.fill();
     ctx.clip();
-
-    // Tactile recessed cell sockets
-    const sockPad = Math.max(1.8, cellPx * 0.055);
-    const sockR = Math.max(3, cellPx * 0.14);
-    for (let r = 0; r < n; r++) {
-      for (let c = 0; c < n; c++) {
-        const sx0 = ox + c * cellPx + sockPad;
-        const sy0 = oy + r * cellPx + sockPad;
-        const sw = cellPx - sockPad * 2;
-        roundRectPath(ctx, sx0, sy0, sw, sw, sockR);
-        ctx.fillStyle = (r + c) % 2 === 0 ? th.checker : (th.light ? "rgba(15,23,42,0.014)" : "rgba(255,255,255,0.012)");
-        ctx.fill();
-        ctx.strokeStyle = th.grid;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-    }
 
     // 3. Tinted cells behind active/complete pipes
     const total = n * n;
@@ -2505,18 +2601,12 @@
       const comp = isComplete(c, p);
       if (comp) doneCnt++;
       const col = colorOf(c);
-      ctx.fillStyle = `rgba(${col.rgb},${comp ? th.fillDone : th.fillLive})`;
       for (let i = 0; i < p.length; i++) {
         const u = p[i];
         occ[u] = 1;
         const gx = ox + (u % n) * cellPx, gy = oy + Math.floor(u / n) * cellPx;
         ctx.fillStyle = `rgba(${col.rgb},${comp ? th.fillDone : th.fillLive})`;
         ctx.fillRect(gx, gy, cellPx + 0.6, cellPx + 0.6);
-        if (comp) {
-          ctx.strokeStyle = `rgba(${col.rgb},0.22)`;
-          ctx.lineWidth = 1;
-          ctx.strokeRect(gx + 1.5, gy + 1.5, cellPx - 3, cellPx - 3);
-        }
       }
     }
 
@@ -2526,11 +2616,12 @@
       for (let u = 0; u < total; u++) {
         if (!occ[u]) {
           const gx = ox + (u % n) * cellPx, gy = oy + Math.floor(u / n) * cellPx;
-          ctx.fillStyle = `rgba(251,191,36,${pulse * 0.32})`;
-          ctx.fillRect(gx + 2, gy + 2, cellPx - 4, cellPx - 4);
+          roundRectPath(ctx, gx + 3, gy + 3, cellPx - 6, cellPx - 6, 8);
+          ctx.fillStyle = `rgba(251,191,36,${pulse * 0.28})`;
+          ctx.fill();
           ctx.strokeStyle = `rgba(251,191,36,${pulse})`;
-          ctx.lineWidth = 2;
-          ctx.strokeRect(gx + 3, gy + 3, cellPx - 6, cellPx - 6);
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
         }
       }
     }
@@ -2564,7 +2655,6 @@
       const comp = isComplete(c, p);
       const age = (now - board.flowPop[c]) * 0.001;
       const pop = age >= 0 && age < 0.3 ? Math.sin((age / 0.3) * Math.PI) * 0.18 : 0;
-      const hinted = c === board.hintColor && now < board.hintEnd;
 
       const trace = () => {
         ctx.beginPath();
@@ -2576,10 +2666,10 @@
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
-      if (comp || hinted) {
+      if (comp) {
         trace();
         ctx.lineWidth = caseW * (1.28 + pop);
-        ctx.strokeStyle = hinted ? "rgba(253,224,71,0.42)" : `rgba(${col.rgb},${th.light ? 0.18 : 0.24})`;
+        ctx.strokeStyle = `rgba(${col.rgb},${th.light ? 0.18 : 0.24})`;
         ctx.stroke();
       }
       trace(); ctx.lineWidth = caseW * (1 + pop * 0.5); ctx.strokeStyle = th.casing; ctx.stroke();
@@ -2612,7 +2702,7 @@
       ctx.restore();
     }
 
-    // 6. Active dragging tip + cursor halo
+    // 6. Active dragging tip
     if (board.dragging && board.activeColor >= 0) {
       const col = colorOf(board.activeColor);
       const act = board.activePath;
@@ -2627,31 +2717,6 @@
         ctx.lineWidth = 2;
         ctx.stroke();
       }
-      if (board.pInside) {
-        const hr = cellPx * 0.56;
-        const gr = ctx.createRadialGradient(board.px, board.py, 0, board.px, board.py, hr);
-        gr.addColorStop(0, `rgba(${col.rgb},0.35)`);
-        gr.addColorStop(0.65, `rgba(${col.rgb},0.12)`);
-        gr.addColorStop(1, `rgba(${col.rgb},0)`);
-        ctx.fillStyle = gr;
-        ctx.beginPath(); ctx.arc(board.px, board.py, hr, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = `rgba(${col.rgb},0.6)`;
-        ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.arc(board.px, board.py, cellPx * 0.4, 0, Math.PI * 2); ctx.stroke();
-      }
-    }
-
-    // 7. Expanding touch/connect ripples
-    for (let i = board.ripples.length - 1; i >= 0; i--) {
-      const rp = board.ripples[i];
-      const t = (now - rp.start) / (rp.dur * 1000);
-      if (t >= 1) { board.ripples.splice(i, 1); continue; }
-      const ease = 1 - Math.pow(1 - t, 3);
-      ctx.beginPath();
-      ctx.arc(rp.x + sx, rp.y, rp.maxR * (0.25 + 0.75 * ease), 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(${rp.rgb},${(1 - t) * 0.65})`;
-      ctx.lineWidth = 2.5 * (1 - t * 0.6);
-      ctx.stroke();
     }
 
     // 8. Glossy 3D endpoint dots
@@ -2677,14 +2742,6 @@
           ctx.lineWidth = 1.5;
           ctx.stroke();
         }
-        if (c === board.hintColor && now < board.hintEnd) {
-          const pu = 0.6 + 0.4 * Math.sin(now * 0.012);
-          ctx.beginPath();
-          ctx.arc(x, y, r + 4.5, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(253,224,71,${pu})`;
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-        }
         drawGlossyDot(ctx, x, y, r, col, comp, save.colorLabels ? col.label : "", cellPx, th.light);
       });
     }
@@ -2698,7 +2755,33 @@
     }
     ctx.restore();
 
-    // 9. Particles (outside clip)
+    // 9. Cursor halo, ripples & particles (outside tray clip so edge touches aren't cut off)
+    if (board.dragging && board.activeColor >= 0 && board.pInside) {
+      const col = colorOf(board.activeColor);
+      const hr = cellPx * 0.56;
+      const gr = ctx.createRadialGradient(board.px, board.py, 0, board.px, board.py, hr);
+      gr.addColorStop(0, `rgba(${col.rgb},0.35)`);
+      gr.addColorStop(0.65, `rgba(${col.rgb},0.12)`);
+      gr.addColorStop(1, `rgba(${col.rgb},0)`);
+      ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.arc(board.px, board.py, hr, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = `rgba(${col.rgb},0.6)`;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(board.px, board.py, cellPx * 0.4, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    for (let i = board.ripples.length - 1; i >= 0; i--) {
+      const rp = board.ripples[i];
+      const t = (now - rp.start) / (rp.dur * 1000);
+      if (t >= 1) { board.ripples.splice(i, 1); continue; }
+      const ease = 1 - Math.pow(1 - t, 3);
+      ctx.beginPath();
+      ctx.arc(rp.x + sx, rp.y, rp.maxR * (0.25 + 0.75 * ease), 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(${rp.rgb},${(1 - t) * 0.65})`;
+      ctx.lineWidth = 2.5 * (1 - t * 0.6);
+      ctx.stroke();
+    }
+
     for (let i = board.particles.length - 1; i >= 0; i--) {
       const pt = board.particles[i];
       pt.life += dt;
@@ -2765,17 +2848,19 @@
     ctx.fill();
     ctx.clip();
 
-    const sockPad = Math.max(1.5, cell * 0.055);
-    const sockR = Math.max(2.5, cell * 0.14);
     for (let r = 0; r < 5; r++) {
       for (let c = 0; c < 5; c++) {
-        roundRectPath(ctx, ox + c * cell + sockPad, oy + r * cell + sockPad, cell - sockPad * 2, cell - sockPad * 2, sockR);
         ctx.fillStyle = (r + c) % 2 === 0 ? th.checker : (th.light ? "rgba(15,23,42,0.014)" : "rgba(255,255,255,0.012)");
-        ctx.fill();
-        ctx.strokeStyle = th.grid;
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        ctx.fillRect(ox + c * cell, oy + r * cell, cell + 0.5, cell + 0.5);
       }
+    }
+    ctx.strokeStyle = th.grid;
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 5; i++) {
+      const px = Math.round(ox + i * cell) + 0.5;
+      ctx.beginPath(); ctx.moveTo(px, oy); ctx.lineTo(px, oy + bs); ctx.stroke();
+      const py = Math.round(oy + i * cell) + 0.5;
+      ctx.beginPath(); ctx.moveTo(ox, py); ctx.lineTo(ox + bs, py); ctx.stroke();
     }
 
     DEMO_PATHS.forEach((path, pIdx) => {
@@ -2982,7 +3067,7 @@
 
   function renderTitleUi() {
     const st = overallStats();
-    $("btn-play").innerHTML = `${ICONS.play(20)}<span>${st.completed > 0 ? "CONTINUE" : "PLAY"}</span>`;
+    $("btn-play").innerHTML = `${ICONS.play(20)}<span>PLAY</span>`;
     $("btn-packs").innerHTML = `${ICONS.grid(18)}<span>LEVELS (5&times;5 &ndash; 10&times;10)</span>`;
     $("title-levels-count").textContent = `${st.completed} / ${st.total} LEVELS`;
     $("title-stars-count").innerHTML = `${ICONS.star(true, 14)}<span>${st.stars}</span>`;
@@ -3040,14 +3125,19 @@
     const cleared = save.packCleared[pk.id] || 0;
     for (let idx = 0; idx < totalInGrid; idx++) {
       const done = idx < cleared;
-      const isLast = packIdx === save.lastPackIdx && idx === save.lastLevelIdx;
+      const unlocked = idx <= cleared;
+      const isCurrent = idx === cleared;
       const tile = document.createElement("button");
       tile.style.animationDelay = `${Math.min(idx, 24) * 14}ms`;
       tile.className = "level-tile tabular" +
         (done ? " done" : "") +
-        (isLast ? " current" : "");
-      tile.innerHTML = `<span class="lvl-num">${idx + 1}</span>`;
-      tile.onclick = () => { audio.unlock(); audio.click(); openLevel(packIdx, idx); };
+        (isCurrent ? " current" : "") +
+        (!unlocked ? " locked" : "");
+      if (!unlocked) tile.disabled = true;
+      tile.innerHTML = unlocked
+        ? `<span class="lvl-num">${idx + 1}</span>`
+        : `<span class="lvl-num">${idx + 1}</span><span class="lvl-lock" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>`;
+      if (unlocked) tile.onclick = () => { audio.unlock(); audio.click(); openLevel(packIdx, idx); };
       grid.appendChild(tile);
     }
   }
@@ -3060,7 +3150,6 @@
     chip.style.color = pk.accent;
     $("play-level-num").textContent = `LEVEL ${levelIdx + 1}`;
     $("play-header-stars").innerHTML = "";
-    $("btn-hint").innerHTML = `${ICONS.bulb(18)}<span class="tabular">${save.hints}</span>`;
   }
 
   function openLevel(pi, li) {
@@ -3085,16 +3174,10 @@
     const stars = computeStars(board.moves, board.k);
     const prevCleared = save.packCleared[pk.id] || 0;
     const isNewClear = levelIdx + 1 > prevCleared;
-    let hintAwarded = false;
 
     if (isNewClear) {
       save.packCleared[pk.id] = levelIdx + 1;
       save.stars = (save.stars || 0) + stars;
-      save.totalClearsForHint++;
-      if (save.hints < 20 && (save.totalClearsForHint % 3 === 0 || stars === 3)) {
-        save.hints++;
-        hintAwarded = true;
-      }
     }
 
     save.lastLevelIdx = levelIdx + 1;
@@ -3106,7 +3189,7 @@
     const snapMoves = board.moves, snapPairs = board.k, snapTime = elapsedSec, snapStreak = sessionStreak;
     victoryTimer = setTimeout(() => {
       if (currentScreen !== "play") return;
-      openVictory({ stars, moves: snapMoves, pairs: snapPairs, time: snapTime, isNewBest: isNewClear, hintAwarded, streak: snapStreak });
+      openVictory({ stars, moves: snapMoves, pairs: snapPairs, time: snapTime, streak: snapStreak });
     }, 380);
   }
 
@@ -3132,8 +3215,6 @@
 
     let badges = "";
     if (d.streak >= 2) badges += `<div class="bonus-chip" style="background:rgba(249,115,22,0.18);border-color:rgba(251,146,60,0.65);color:#fb923c"><span>${d.streak} IN A ROW</span></div> `;
-    if (d.hintAwarded) badges += `<div class="bonus-chip">${ICONS.bulb(14)}<span>+1 BONUS HINT</span></div> `;
-    if (d.isNewBest) badges += `<div class="bonus-chip" style="background:rgba(34,197,94,0.16);border-color:var(--accent);color:var(--accent)">${ICONS.star(true, 12)}<span>NEW BEST</span></div>`;
     $("v-badges").innerHTML = badges;
 
     const nextTxt = "NEXT LEVEL";
@@ -3196,53 +3277,35 @@
     audio.click();
     syncHud(false);
   }
+  let autoClear = false;
+  function syncAutoBtn() {
+    const b = $("btn-auto");
+    if (!b) return;
+    b.classList.toggle("on", autoClear);
+    b.setAttribute("aria-pressed", String(autoClear));
+    b.innerHTML = `${ICONS.play(15)}<span class="tool-text">${autoClear ? "AUTO ON" : "AUTO"}</span>`;
+  }
+  function toggleAutoClear() {
+    audio.unlock();
+    if (board.won) return;
+    autoClear = !autoClear;
+    audio.click();
+    if (!autoClear && board.hintAnim?.auto) {
+      board.hintAnim = null;
+      board.display = clonePaths(board.committed);
+    }
+    syncAutoBtn();
+  }
   function doReset() {
-    if (board.hintAnim) return;
+    autoClear = false;
+    syncAutoBtn();
+    if (board.hintAnim) { board.hintAnim = null; }
     closeVictory();
     if (victoryTimer) { clearTimeout(victoryTimer); victoryTimer = null; }
     elapsedSec = 0;
     audio.click();
     loadBoardLevel(board.level);
     startClock();
-  }
-  function doHint() {
-    if (board.won || board.hintAnim || board.dragging) return;
-    if (save.hints <= 0) {
-      audio.error();
-      board.shakeUntil = performance.now() + 220;
-      showToast("No hints left! Clear 3 levels or get 3★ for +1");
-      return;
-    }
-    let target = -1;
-    for (let c = 0; c < board.k; c++) {
-      if (!isComplete(c, board.committed[c])) { target = c; break; }
-    }
-    if (target === -1) {
-      for (let c = 0; c < board.k; c++) {
-        if (!sameSol(board.committed[c], board.level.solution[c])) { target = c; break; }
-      }
-    }
-    if (target === -1) {
-      audio.error();
-      showToast("All flows already match!");
-      return;
-    }
-    save.hints = Math.max(0, save.hints - 1);
-    persistSave();
-    syncPlayHeader();
-
-    board.undo.push({ paths: clonePaths(board.committed), moves: board.moves, lastColor: board.lastColor });
-    const sol = board.level.solution[target].slice();
-    const set = new Set(sol);
-    for (let c = 0; c < board.k; c++) {
-      if (c !== target && board.committed[c].some((u) => set.has(u))) board.committed[c] = [];
-    }
-    board.committed[target] = [];
-    board.display = clonePaths(board.committed);
-    board.hintAnim = { color: target, path: sol, start: performance.now(), dur: Math.min(480, Math.max(240, sol.length * 36)) };
-    board.hintColor = target;
-    board.hintEnd = performance.now() + 2600;
-    audio.hint();
   }
   function doPrev() {
     if (levelIdx > 0) openLevel(packIdx, levelIdx - 1);
@@ -3291,6 +3354,8 @@
   $("btn-home").innerHTML = ICONS.home(19);
   $("btn-to-levels").innerHTML = ICONS.grid(19);
   $("btn-reset").innerHTML = `${ICONS.reset(18)}<span class="tool-text">RESET</span>`;
+  syncAutoBtn();
+  $("btn-auto").onclick = toggleAutoClear;
   $("btn-v-replay").innerHTML = `${ICONS.reset(15)}<span>REPLAY</span>`;
   $("btn-v-levels").innerHTML = `${ICONS.grid(15)}<span>LEVELS</span>`;
   $("btn-settings-close").innerHTML = ICONS.close(19);
@@ -3307,15 +3372,15 @@
   $("btn-levels-back").onclick = () => { audio.click(); setScreen(levelsReturnTo); };
   $("btn-home").onclick = () => {
     audio.click();
-    requestConfirm("Leave Level?", "Your current pipes on this board will be lost.", "Leave", () => setScreen("title"));
+    requestConfirm("Leave Level?", "Your current pipes on this board will be lost.", "Leave", () => { autoClear = false; syncAutoBtn(); setScreen("title"); });
   };
   $("btn-to-levels").onclick = () => {
     audio.click();
-    requestConfirm("Leave Level?", "Your current pipes on this board will be lost.", "Leave", () => { levelsReturnTo = "title"; setScreen("levels"); });
+    requestConfirm("Leave Level?", "Your current pipes on this board will be lost.", "Leave", () => { autoClear = false; syncAutoBtn(); levelsReturnTo = "title"; setScreen("levels"); });
   };
   $("btn-level-header").onclick = () => {
     audio.click();
-    requestConfirm("Leave Level?", "Your current pipes on this board will be lost.", "Leave", () => { levelsReturnTo = "title"; setScreen("levels"); });
+    requestConfirm("Leave Level?", "Your current pipes on this board will be lost.", "Leave", () => { autoClear = false; syncAutoBtn(); levelsReturnTo = "title"; setScreen("levels"); });
   };
   $("btn-labels").onclick = toggleLabels;
   $("btn-reset").onclick = () => {
@@ -3330,10 +3395,9 @@
     if (fn) fn();
   };
   $("modal-confirm").addEventListener("click", (e) => { if (e.target === $("modal-confirm")) { audio.click(); closeConfirm(); } });
-  $("btn-hint").onclick = () => { audio.unlock(); doHint(); };
   $("btn-v-next").onclick = () => { audio.click(); doNext(); };
   $("btn-v-replay").onclick = () => { audio.click(); doReset(); };
-  $("btn-v-levels").onclick = () => { audio.click(); levelsReturnTo = "title"; setScreen("levels"); };
+  $("btn-v-levels").onclick = () => { audio.click(); autoClear = false; syncAutoBtn(); levelsReturnTo = "title"; setScreen("levels"); };
 
   // Settings listeners
   $("btn-settings-close").onclick = () => { audio.click(); closeSettings(); };
@@ -3384,7 +3448,7 @@
       if (confirmOpen) { closeConfirm(); return; }
       if (settingsOpen) { closeSettings(); return; }
       if (currentScreen === "play") {
-        requestConfirm("Leave Level?", "Your current pipes on this board will be lost.", "Leave", () => { levelsReturnTo = "title"; setScreen("levels"); });
+        requestConfirm("Leave Level?", "Your current pipes on this board will be lost.", "Leave", () => { autoClear = false; syncAutoBtn(); levelsReturnTo = "title"; setScreen("levels"); });
       }
       else if (currentScreen === "levels") setScreen(levelsReturnTo);
       else if (currentScreen === "packs") setScreen("title");
@@ -3398,7 +3462,7 @@
       e.preventDefault();
       requestConfirm(`Restart Level ${levelIdx + 1}?`, "All pipes placed on this board will be cleared.", "Restart", doReset);
     }
-    else if (k === "h") { e.preventDefault(); doHint(); }
+    else if (k === "t") { e.preventDefault(); toggleAutoClear(); }
     else if (k === "c") { e.preventDefault(); toggleLabels(); }
   });
 

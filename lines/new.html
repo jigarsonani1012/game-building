@@ -2,7 +2,7 @@
 <html lang="en" data-theme="slate">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0e16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Flow Mania</title>
@@ -1205,6 +1205,156 @@
     .pack-card, .level-tile {
       animation: tilePopIn 0.28s cubic-bezier(0.22, 1.25, 0.36, 1) both;
     }
+
+    /* ================= SMALL-SCREEN MENU ================= */
+    .js-menu-btn { display: none; }
+    .nav-menu { position: fixed; inset: 0; z-index: 40; }
+    .nav-menu-panel {
+      position: absolute;
+      width: min(264px, calc(100vw - 24px));
+      max-height: calc(100dvh - 76px);
+      overflow-y: auto;
+      padding: 6px;
+      border-radius: 20px;
+      background: var(--bg-b);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 5px 0 var(--lip), var(--shadow-lg);
+      animation: popIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 50px;
+      padding: 0 12px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: left;
+    }
+    .nav-item:active { background: var(--surface-hover); }
+    .nav-item:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+    .nav-item-icon { display: inline-flex; justify-content: center; width: 22px; font-weight: 900; color: var(--text-muted); }
+    .nav-item-state { margin-left: auto; color: var(--text-muted); }
+    .nav-item[aria-pressed="true"] .nav-item-state { color: var(--accent); }
+
+    /* ================= PHONES (portrait, and touch devices held sideways) ================= */
+    @media (max-width: 599px), (max-height: 520px) and (orientation: landscape) and (pointer: coarse) {
+      /* The board canvas bleeds 48px past its stage for glow effects: clip it so nothing can pan sideways */
+      #app, .screen { overflow: clip; }
+      img, video, iframe, embed, object { max-width: 100%; }
+      img, video { height: auto; }
+
+      /* Navigation */
+      .js-menu-btn { display: inline-flex; }
+      .nav-wide { display: none; }
+      .icon-btn { width: 44px; height: 44px; border-radius: 14px; }
+      .page-heading { min-width: 0; }
+      .page-heading p { font-size: 16px; letter-spacing: 0.04em; }
+
+      /* Title */
+      .title-wrap { justify-content: safe center; overflow-y: auto; }
+      .title-center { flex: none; }
+      .logo-title { font-size: clamp(2rem, 11vw, 3.95rem); white-space: nowrap; }
+      .logo-sub { font-size: 16px; letter-spacing: 0.04em; line-height: 1.35; text-wrap: balance; }
+      .title-canvas-box { width: min(74vw, 310px, 34dvh); }
+      .title-summary { font-size: 16px; }
+      .btn-secondary { font-size: 16px; letter-spacing: 0.02em; }
+
+      /* Pack select */
+      .pack-card { padding: 14px; }
+      .pack-card .row { flex-direction: column; align-items: flex-start !important; gap: 8px; }
+      .pack-card .row .pack-label { line-height: 1.1; }
+      .pack-tag { font-size: 16px; letter-spacing: 0.02em; }
+      .pack-count { font-size: 16px; }
+
+      /* Level select */
+      .pack-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .pack-tab { min-height: 44px; padding: 0 6px; font-size: 16px; }
+      .lvl-num { font-size: clamp(16px, 4.2vw, 19px); }
+
+      /* Play */
+      .level-title-btn { min-height: 44px; justify-content: center; white-space: nowrap; }
+      .level-header-stars:empty { display: none; }
+      .level-chip { font-size: 16px; }
+      .hud-val { font-size: 16px; white-space: nowrap; }
+      .hud-flow-dots { flex-wrap: wrap; }
+      .hud-dot { flex-shrink: 0; }
+      .tool-btn { height: 50px; font-size: 16px; letter-spacing: 0.03em; }
+      .pill-banner {
+        width: max-content;
+        white-space: normal;
+        text-align: center;
+        text-wrap: balance;
+        font-size: 16px;
+        line-height: 1.25;
+        border-radius: 18px;
+      }
+
+      /* Dialogs. !important only where the markup sets an inline size */
+      .modal-backdrop { padding: 14px; }
+      .modal-card { padding: 18px 18px 16px; }
+      .badge-pill, .bonus-chip { font-size: 16px; letter-spacing: 0.03em; }
+      .v-stat-l { font-size: 16px; letter-spacing: 0; }
+      .v-stat-v { font-size: 18px; }
+      #v-moves span { font-size: 16px !important; }
+      .setting-name { font-size: 16px; }
+      .setting-desc { font-size: 16px !important; line-height: 1.35; }
+      .victory-sub-row button {
+        height: auto !important;
+        min-height: 48px;
+        padding: 4px 8px;
+        font-size: 16px !important;
+        line-height: 1.15;
+        letter-spacing: 0.02em;
+      }
+      .switch::before { content: ""; position: absolute; inset: -10px 0; }
+      .theme-auto-btn { height: 44px; min-width: 44px; font-size: 16px; }
+      .custom-color-inp { width: 44px; height: 44px; }
+      .help-box { font-size: 16px; }
+      .danger-btn { height: auto; min-height: 48px; padding: 6px 10px; font-size: 16px; letter-spacing: 0.02em; }
+    }
+
+    /* Narrowest phones: one pack per row, so names and counts are never cut off */
+    @media (max-width: 359px) {
+      .pack-grid { grid-template-columns: minmax(0, 1fr); }
+      .pack-card .row { flex-direction: row; align-items: center !important; }
+    }
+
+    /* Phones held sideways: board on the left at full height, controls on the right */
+    @media (max-height: 520px) and (orientation: landscape) and (pointer: coarse) {
+      .title-wrap { flex-wrap: nowrap; }
+      .title-center { flex: 1 1 0; }
+      .title-actions { flex: 0 0 272px; max-width: none; }
+      .logo-title { font-size: clamp(2rem, 6vw, 3.4rem); }
+      .title-canvas-box { width: 42dvh; }
+      .pack-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .pack-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+      .container.play-container {
+        --side: 280px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) var(--side);
+        grid-template-rows: auto auto minmax(0, 1fr);
+        column-gap: 14px;
+      }
+      .play-container .board-stage { grid-area: 1 / 1 / -1 / 2; margin: 0; }
+      .play-container .play-top { grid-area: 1 / 2; }
+      .play-container .hud-strip { grid-area: 2 / 2; padding: 8px 12px 12px; }
+      .play-container .toolbar { grid-area: 3 / 2; align-self: end; padding-bottom: 4px; }
+      /* Hints sit in the free space beside the board so they never cover it */
+      .play-container .pill-banner {
+        left: calc(100% + 14px + var(--side) / 2);
+        bottom: 72px;
+        max-width: var(--side);
+      }
+
+      .modal-backdrop { padding: 10px; }
+      .modal-card { max-width: 440px; max-height: calc(100dvh - 24px); }
+      .victory-stars { margin: 12px 0; }
+      .victory-actions { margin-top: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -1300,8 +1450,9 @@
           <p id="packs-subtitle" class="tabular">0 / 150 CLEARED</p>
         </div>
         <div class="row gap-6">
-          <button class="icon-btn js-settings-btn" aria-label="Settings"></button>
-          <button class="icon-btn js-sound-btn" aria-label="Toggle Sound"></button>
+          <button class="icon-btn nav-wide js-settings-btn" aria-label="Settings"></button>
+          <button class="icon-btn nav-wide js-sound-btn" aria-label="Toggle Sound"></button>
+          <button class="icon-btn js-menu-btn" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="nav-menu"></button>
         </div>
       </header>
       <div class="scroll-y">
@@ -1320,8 +1471,9 @@
           <p id="levels-subtitle" class="tabular">0 / 25</p>
         </div>
         <div class="row gap-6">
-          <button class="icon-btn js-settings-btn" aria-label="Settings"></button>
-          <button class="icon-btn js-sound-btn" aria-label="Toggle Sound"></button>
+          <button class="icon-btn nav-wide js-settings-btn" aria-label="Settings"></button>
+          <button class="icon-btn nav-wide js-sound-btn" aria-label="Toggle Sound"></button>
+          <button class="icon-btn js-menu-btn" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="nav-menu"></button>
         </div>
       </header>
       <div id="pack-tabs" class="pack-tabs"></div>
@@ -1336,7 +1488,7 @@
     <div class="container play-container">
       <header class="top-bar play-top">
         <div class="row gap-6">
-          <button id="btn-home" class="icon-btn" aria-label="Home" title="Home"></button>
+          <button id="btn-home" class="icon-btn nav-wide" aria-label="Home" title="Home"></button>
           <button id="btn-to-levels" class="icon-btn" aria-label="Levels" title="Levels (Esc)"></button>
         </div>
         <button id="btn-level-header" class="level-title-btn" title="Choose Level">
@@ -1347,8 +1499,9 @@
           <div id="play-header-stars" class="level-header-stars"></div>
         </button>
         <div class="row gap-6">
-          <button id="btn-labels" class="icon-btn" style="font-weight:900;font-size:13px" aria-label="Color Labels" title="Color Labels (C)">A</button>
-          <button class="icon-btn js-settings-btn" aria-label="Settings" title="Settings"></button>
+          <button id="btn-labels" class="icon-btn nav-wide" style="font-weight:900;font-size:13px" aria-label="Color Labels" title="Color Labels (C)">A</button>
+          <button class="icon-btn nav-wide js-settings-btn" aria-label="Settings" title="Settings"></button>
+          <button class="icon-btn js-menu-btn" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="nav-menu"></button>
         </div>
       </header>
 
@@ -1374,6 +1527,17 @@
       </footer>
     </div>
   </section>
+
+  <!-- ================= SMALL-SCREEN MENU ================= -->
+  <div id="nav-menu" class="nav-menu hidden">
+    <nav id="nav-menu-panel" class="nav-menu-panel" aria-label="Menu">
+      <button id="nav-home" type="button" class="nav-item"><span class="nav-item-icon" aria-hidden="true"></span><span>Home</span></button>
+      <button id="nav-levels" type="button" class="nav-item"><span class="nav-item-icon" aria-hidden="true"></span><span>Levels</span></button>
+      <button id="nav-labels" type="button" class="nav-item"><span class="nav-item-icon" aria-hidden="true"></span><span>Color labels</span><span class="nav-item-state" aria-hidden="true"></span></button>
+      <button id="nav-sound" type="button" class="nav-item"><span class="nav-item-icon" aria-hidden="true"></span><span>Sound</span><span class="nav-item-state" aria-hidden="true"></span></button>
+      <button id="nav-settings" type="button" class="nav-item"><span class="nav-item-icon" aria-hidden="true"></span><span>Settings</span></button>
+    </nav>
+  </div>
 
   <!-- ================= VICTORY MODAL ================= -->
   <div id="modal-victory" class="modal-backdrop hidden">
@@ -1661,6 +1825,7 @@
     volOn: (s = 19) => svg(`<g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/></g>`, s),
     volOff: (s = 19) => svg(`<g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></g>`, s),
     gear: (s = 19) => svg(`<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></g>`, s),
+    menu: (s = 22) => svg(`<path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>`, s),
     close: (s = 19) => svg(`<path d="m18 6-12 12M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>`, s),
     star: (filled, s = 14, color = "") =>
       `<svg width="${s}" height="${s}" viewBox="0 0 24 24" ${color ? `style="color:${color}"` : ""} fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 2.6 2.84 5.75 6.35.92-4.6 4.48 1.09 6.32L12 17.08l-5.68 2.99 1.09-6.32-4.6-4.48 6.35-.92L12 2.6Z"/></svg>`,
@@ -2972,6 +3137,7 @@
     $("sw-haptics").classList.toggle("on", save.hapticsEnabled);
     $("sw-haptics").setAttribute("aria-checked", String(save.hapticsEnabled));
     $("btn-labels").classList.toggle("active-toggle", save.colorLabels);
+    syncNavMenu();
   }
 
   function mixHexColor(a, b, t) {
@@ -3399,6 +3565,57 @@
   $("btn-v-replay").onclick = () => { audio.click(); doReset(); };
   $("btn-v-levels").onclick = () => { audio.click(); autoClear = false; syncAutoBtn(); levelsReturnTo = "title"; setScreen("levels"); };
 
+  // Small-screen menu: one panel shared by every top bar
+  let navOpener = null;
+  function syncNavMenu() {
+    const setToggle = (id, on) => {
+      $(id).setAttribute("aria-pressed", String(on));
+      $(id).querySelector(".nav-item-state").textContent = on ? "On" : "Off";
+    };
+    setToggle("nav-labels", save.colorLabels);
+    setToggle("nav-sound", save.soundEnabled);
+    $("nav-sound").querySelector(".nav-item-icon").innerHTML = save.soundEnabled ? ICONS.volOn(20) : ICONS.volOff(20);
+  }
+  function openNavMenu(btn) {
+    navOpener = btn;
+    const onPlay = currentScreen === "play";
+    $("nav-levels").classList.toggle("hidden", !onPlay);
+    $("nav-labels").classList.toggle("hidden", !onPlay);
+    const r = btn.getBoundingClientRect();
+    const panel = $("nav-menu-panel");
+    panel.style.top = `${r.bottom + 8}px`;
+    panel.style.right = `${document.documentElement.clientWidth - r.right}px`;
+    btn.setAttribute("aria-expanded", "true");
+    $("nav-menu").classList.remove("hidden");
+    $("nav-home").focus({ preventScroll: true });
+  }
+  function closeNavMenu() {
+    if (!navOpener) return;
+    $("nav-menu").classList.add("hidden");
+    navOpener.setAttribute("aria-expanded", "false");
+    navOpener.focus({ preventScroll: true });
+    navOpener = null;
+  }
+  $("nav-home").querySelector(".nav-item-icon").innerHTML = ICONS.home(20);
+  $("nav-levels").querySelector(".nav-item-icon").innerHTML = ICONS.grid(20);
+  $("nav-labels").querySelector(".nav-item-icon").textContent = "A";
+  $("nav-settings").querySelector(".nav-item-icon").innerHTML = ICONS.gear(20);
+  document.querySelectorAll(".js-menu-btn").forEach((b) => {
+    b.innerHTML = ICONS.menu(22);
+    b.onclick = () => { audio.unlock(); audio.click(); openNavMenu(b); };
+  });
+  $("nav-menu").addEventListener("click", (e) => { if (e.target === $("nav-menu")) closeNavMenu(); });
+  $("nav-home").onclick = () => {
+    closeNavMenu();
+    if (currentScreen === "play") $("btn-home").click();
+    else { audio.click(); setScreen("title"); }
+  };
+  $("nav-levels").onclick = () => { closeNavMenu(); $("btn-to-levels").click(); };
+  $("nav-labels").onclick = toggleLabels;
+  $("nav-sound").onclick = toggleSfx;
+  $("nav-settings").onclick = () => { closeNavMenu(); audio.click(); openSettings(); };
+  window.addEventListener("resize", closeNavMenu);
+
   // Settings listeners
   $("btn-settings-close").onclick = () => { audio.click(); closeSettings(); };
   $("modal-settings").addEventListener("click", (e) => { if (e.target === $("modal-settings")) { audio.click(); closeSettings(); } });
@@ -3445,6 +3662,7 @@
   window.addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
     if (e.key === "Escape") {
+      if (navOpener) { closeNavMenu(); return; }
       if (confirmOpen) { closeConfirm(); return; }
       if (settingsOpen) { closeSettings(); return; }
       if (currentScreen === "play") {
@@ -3454,7 +3672,7 @@
       else if (currentScreen === "packs") setScreen("title");
       return;
     }
-    if (settingsOpen || confirmOpen) return;
+    if (settingsOpen || confirmOpen || navOpener) return;
     if (k === "m") { toggleSfx(); return; }
     if (currentScreen !== "play") return;
     if (victoryOpen && (k === "enter" || k === " ")) { e.preventDefault(); doNext(); return; }
